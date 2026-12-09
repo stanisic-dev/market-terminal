@@ -818,6 +818,11 @@ kbd {
     padding: 0 7px;
   }
 }
+@media (max-width: 480px) {
+  #fp-sub {
+    display: none;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
