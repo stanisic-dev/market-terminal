@@ -64,7 +64,10 @@ export class SymbolPicker {
     this.open = force ?? !this.open;
     this.list.hidden = !this.open;
     this.btn.setAttribute("aria-expanded", String(this.open));
-    if (this.open) (this.list.querySelector<HTMLElement>("[aria-selected='true']") ?? this.list.querySelector<HTMLElement>("li"))?.focus();
+    if (this.open)
+      (
+        this.list.querySelector<HTMLElement>("[aria-selected='true']") ?? this.list.querySelector<HTMLElement>("li")
+      )?.focus();
   }
 
   private onKey(e: KeyboardEvent): void {

@@ -1,15 +1,31 @@
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { HEAT_DARK, HEAT_LIGHT, Normaliser, buildLut, follow, niceStep, priceOfY, unpack, yOfPrice, zoomPrice } from "../src/index.js";
+import {
+  HEAT_DARK,
+  HEAT_LIGHT,
+  Normaliser,
+  buildLut,
+  follow,
+  niceStep,
+  priceOfY,
+  unpack,
+  yOfPrice,
+  zoomPrice,
+} from "../src/index.js";
 
 describe("price mapping", () => {
   it("y and price are inverses", () => {
     fc.assert(
-      fc.property(fc.double({ min: 1, max: 1e5, noNaN: true }), fc.double({ min: 0.01, max: 1e3, noNaN: true }), fc.double({ min: 0, max: 1, noNaN: true }), (top, span, k) => {
-        const v = { top, bottom: top - span };
-        const y = k * 800;
-        expect(yOfPrice(v, priceOfY(v, y, 800), 800)).toBeCloseTo(y, 6);
-      }),
+      fc.property(
+        fc.double({ min: 1, max: 1e5, noNaN: true }),
+        fc.double({ min: 0.01, max: 1e3, noNaN: true }),
+        fc.double({ min: 0, max: 1, noNaN: true }),
+        (top, span, k) => {
+          const v = { top, bottom: top - span };
+          const y = k * 800;
+          expect(yOfPrice(v, priceOfY(v, y, 800), 800)).toBeCloseTo(y, 6);
+        },
+      ),
     );
   });
 
@@ -63,6 +79,13 @@ describe("palette", () => {
       const e = stops[stops.length - 1]!;
       expect(unpack(lut[255]!)).toEqual([e[1], e[2], e[3], 255]);
     }
-    expect(unpack(buildLut([[0, 0, 0, 0], [0, 10, 10, 10]])[128]!)).toEqual([0, 0, 0, 255]);
+    expect(
+      unpack(
+        buildLut([
+          [0, 0, 0, 0],
+          [0, 10, 10, 10],
+        ])[128]!,
+      ),
+    ).toEqual([0, 0, 0, 255]);
   });
 });

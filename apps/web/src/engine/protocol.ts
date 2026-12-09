@@ -83,7 +83,4 @@ export interface Tick {
   replay?: { position: number; duration: number; recordedAt: number; loops: number };
 }
 
-export type FromWorker =
-  | Tick
-  | { type: "mode"; mode: Mode; reason: string }
-  | { type: "error"; message: string };
+export type FromWorker = Tick | { type: "mode"; mode: Mode; reason: string } | { type: "error"; message: string };

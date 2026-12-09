@@ -78,7 +78,18 @@ export class ReplayWriter {
         r = ["l", dt, v, e.price, e.qty, e.liquidated === "long" ? 1 : -1, lag];
         break;
       case "ticker":
-        r = ["k", dt, v, e.mark ?? null, e.index ?? null, e.funding ?? null, e.fundingIntervalHours ?? null, e.nextFundingTime ?? null, e.openInterest ?? null, lag];
+        r = [
+          "k",
+          dt,
+          v,
+          e.mark ?? null,
+          e.index ?? null,
+          e.funding ?? null,
+          e.fundingIntervalHours ?? null,
+          e.nextFundingTime ?? null,
+          e.openInterest ?? null,
+          lag,
+        ];
         break;
     }
     this.lines.push(JSON.stringify(r));
@@ -105,7 +116,8 @@ export class ReplayWriter {
 export function parseReplay(text: string): { header: ReplayHeader; events: TimedEvent[] } {
   const lines = text.split("\n");
   const header = JSON.parse(lines[0] ?? "") as ReplayHeader;
-  if (header.format !== "market-terminal/replay" || header.version !== 1) throw new TypeError("not a market-terminal replay v1 file");
+  if (header.format !== "market-terminal/replay" || header.version !== 1)
+    throw new TypeError("not a market-terminal replay v1 file");
   const events: TimedEvent[] = [];
   let at = 0;
   for (let i = 1; i < lines.length; i++) {
@@ -120,13 +132,46 @@ export function parseReplay(text: string): { header: ReplayHeader; events: Timed
     const abs = header.start + at;
     switch (r[0]) {
       case "b":
-        events.push({ at, event: { type: "book", venue, symbol, ts: abs - lagAt(6), kind: r[3] === 0 ? "snapshot" : "delta", bids: pairs(r[4]), asks: pairs(r[5]) } });
+        events.push({
+          at,
+          event: {
+            type: "book",
+            venue,
+            symbol,
+            ts: abs - lagAt(6),
+            kind: r[3] === 0 ? "snapshot" : "delta",
+            bids: pairs(r[4]),
+            asks: pairs(r[5]),
+          },
+        });
         break;
       case "t":
-        events.push({ at, event: { type: "trade", venue, symbol, ts: abs - lagAt(6), price: r[3] as number, qty: r[4] as number, side: r[5] === 1 ? "buy" : "sell" } });
+        events.push({
+          at,
+          event: {
+            type: "trade",
+            venue,
+            symbol,
+            ts: abs - lagAt(6),
+            price: r[3] as number,
+            qty: r[4] as number,
+            side: r[5] === 1 ? "buy" : "sell",
+          },
+        });
         break;
       case "l":
-        events.push({ at, event: { type: "liquidation", venue, symbol, ts: abs - lagAt(6), price: r[3] as number, qty: r[4] as number, liquidated: r[5] === 1 ? "long" : "short" } });
+        events.push({
+          at,
+          event: {
+            type: "liquidation",
+            venue,
+            symbol,
+            ts: abs - lagAt(6),
+            price: r[3] as number,
+            qty: r[4] as number,
+            liquidated: r[5] === 1 ? "long" : "short",
+          },
+        });
         break;
       case "k": {
         const e: MarketEvent = { type: "ticker", venue, symbol, ts: abs - lagAt(9) };
@@ -181,7 +226,8 @@ export class ReplayPlayer {
     this.offset = 0;
     this.i = 0;
     this.loop = 0;
-    for (const v of VENUES) this.emit({ type: "status", venue: v, ts: this.startedAt, state: "live", detail: "replay" });
+    for (const v of VENUES)
+      this.emit({ type: "status", venue: v, ts: this.startedAt, state: "live", detail: "replay" });
   }
 
   /** Emit everything due by now; returns how many events went out. */

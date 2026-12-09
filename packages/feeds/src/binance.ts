@@ -26,7 +26,12 @@ export function parseBinanceDepth(d: Raw): BinanceDiff {
 }
 
 export function parseBinanceSnapshot(d: Raw): BinanceSnapshot {
-  return { lastUpdateId: dec(d.lastUpdateId, "lastUpdateId"), time: dec(d.T ?? d.E ?? 0), bids: levels(d.bids), asks: levels(d.asks) };
+  return {
+    lastUpdateId: dec(d.lastUpdateId, "lastUpdateId"),
+    time: dec(d.T ?? d.E ?? 0),
+    bids: levels(d.bids),
+    asks: levels(d.asks),
+  };
 }
 
 /** aggTrade: `m` = buyer is maker, i.e. the seller was the aggressor. */
@@ -187,7 +192,9 @@ export class BinanceAdapter extends VenueAdapter {
 
   private retrySnapshot(): void {
     // At least 2 s between snapshots: the endpoint costs request weight.
-    this.scheduleSnapshot(Math.max(2000, backoffDelay(this.snapAttempt++, { initialMs: 2000, maxMs: 60_000 }, this.bo.random)));
+    this.scheduleSnapshot(
+      Math.max(2000, backoffDelay(this.snapAttempt++, { initialMs: 2000, maxMs: 60_000 }, this.bo.random)),
+    );
   }
 
   private onDepth(raw: string): void {
@@ -196,7 +203,15 @@ export class BinanceAdapter extends VenueAdapter {
     const d = parseBinanceDepth(msg.data);
     const r = this.sync.onDiff(d);
     if (r === "applied") {
-      this.emit({ type: "book", venue: "binance", symbol: this.symbol, ts: d.time, kind: "delta", bids: d.bids, asks: d.asks });
+      this.emit({
+        type: "book",
+        venue: "binance",
+        symbol: this.symbol,
+        ts: d.time,
+        kind: "delta",
+        bids: d.bids,
+        asks: d.asks,
+      });
     } else if (r === "gap") {
       this.gap(`pu ${d.pu} did not chain`);
       this.status("syncing", "sequence gap, refetching snapshot");

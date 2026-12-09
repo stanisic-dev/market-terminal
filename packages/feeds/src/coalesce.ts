@@ -37,7 +37,15 @@ export class BookCoalescer {
     const out: BookEvent[] = [];
     for (const [venue, p] of this.pending) {
       const keep = (m: Map<number, number>) => [...m].filter(([, q]) => p.kind === "delta" || q > 0);
-      out.push({ type: "book", venue, symbol: p.symbol, ts: p.ts, kind: p.kind, bids: keep(p.bids), asks: keep(p.asks) });
+      out.push({
+        type: "book",
+        venue,
+        symbol: p.symbol,
+        ts: p.ts,
+        kind: p.kind,
+        bids: keep(p.bids),
+        asks: keep(p.asks),
+      });
     }
     this.pending.clear();
     return out;

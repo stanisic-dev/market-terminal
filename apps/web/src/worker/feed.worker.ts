@@ -2,7 +2,15 @@
 // The feed worker: sockets, JSON parsing, book merging and column sampling all happen here, so
 // the main thread only draws. Results go out once per column period with their typed arrays
 // transferred (no copy).
-import { VENUES, createAdapter, instrument, parseReplay, ReplayPlayer, type FeedEvent, type VenueAdapter } from "@market-terminal/feeds";
+import {
+  VENUES,
+  createAdapter,
+  instrument,
+  parseReplay,
+  ReplayPlayer,
+  type FeedEvent,
+  type VenueAdapter,
+} from "@market-terminal/feeds";
 import { MarketEngine } from "../engine/market.js";
 import type { FromWorker, Mode, ToWorker } from "../engine/protocol.js";
 
@@ -53,14 +61,24 @@ function tick(): void {
   const t0 = performance.now();
   if (player) replayEvents += player.tick();
   const now = performance.now();
-  const time = mode === "replay" && player ? replayInfo.start + player.loops * replayInfo.duration + player.position : Date.now();
+  const time =
+    mode === "replay" && player ? replayInfo.start + player.loops * replayInfo.duration + player.position : Date.now();
   const s = engine.sample(time, now, wire());
   engine.addWork(performance.now() - t0);
   if (!s) return;
   const msg: FromWorker = {
     ...s,
     mode,
-    ...(player ? { replay: { position: player.position, duration: replayInfo.duration, recordedAt: replayInfo.start, loops: player.loops } } : {}),
+    ...(player
+      ? {
+          replay: {
+            position: player.position,
+            duration: replayInfo.duration,
+            recordedAt: replayInfo.start,
+            loops: player.loops,
+          },
+        }
+      : {}),
   };
   post(msg, [s.bids.buffer, s.asks.buffer, s.domBids.buffer, s.domAsks.buffer]);
 }
@@ -96,11 +114,16 @@ async function start(m: Extract<ToWorker, { type: "start" }>): Promise<void> {
       const { header, events } = parseReplay(text);
       replayInfo = { start: header.start, duration: header.durationMs };
       replayEvents = 0;
-      player = new ReplayPlayer(events, header.durationMs, (e) => feed(e, Number.NaN), { now: () => performance.now() });
+      player = new ReplayPlayer(events, header.durationMs, (e) => feed(e, Number.NaN), {
+        now: () => performance.now(),
+      });
       player.speed = m.speed;
       player.start();
     } catch (err) {
-      post({ type: "error", message: `Could not load the recorded session: ${err instanceof Error ? err.message : String(err)}` });
+      post({
+        type: "error",
+        message: `Could not load the recorded session: ${err instanceof Error ? err.message : String(err)}`,
+      });
       return;
     }
   }

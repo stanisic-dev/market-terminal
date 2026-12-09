@@ -103,7 +103,12 @@ export class BybitAdapter extends VenueAdapter {
     this.symbol = inst.venues.bybit;
     this.ticker = {};
     this.status("connecting");
-    const args = [this.bookTopic, `publicTrade.${this.symbol}`, `allLiquidation.${this.symbol}`, `tickers.${this.symbol}`];
+    const args = [
+      this.bookTopic,
+      `publicTrade.${this.symbol}`,
+      `allLiquidation.${this.symbol}`,
+      `tickers.${this.symbol}`,
+    ];
     this.sock = new ManagedSocket({
       url: this.yo.url ?? BYBIT_LINEAR_WS,
       WebSocket: this.yo.WebSocket,
@@ -152,7 +157,15 @@ export class BybitAdapter extends VenueAdapter {
       const b = parseBybitBook(m);
       const r = this.sync.onMessage(b);
       if (r === "applied") {
-        this.emit({ type: "book", venue: "bybit", symbol: this.symbol, ts: b.time, kind: b.type === "snapshot" || b.u === 1 ? "snapshot" : "delta", bids: b.bids, asks: b.asks });
+        this.emit({
+          type: "book",
+          venue: "bybit",
+          symbol: this.symbol,
+          ts: b.time,
+          kind: b.type === "snapshot" || b.u === 1 ? "snapshot" : "delta",
+          bids: b.bids,
+          asks: b.asks,
+        });
         if (b.type === "snapshot") this.status("live");
       } else if (r === "gap") {
         this.gap(`update id jumped to ${b.u}`);

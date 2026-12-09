@@ -20,7 +20,15 @@ export interface Layout {
   r2: number;
 }
 
-export const DEFAULT_SETTINGS: Settings = { theme: "dark", symbol: "BTC", heat: "binance", hud: false, fpTf: 60_000, liqMin: 0, speed: 1 };
+export const DEFAULT_SETTINGS: Settings = {
+  theme: "dark",
+  symbol: "BTC",
+  heat: "binance",
+  hud: false,
+  fpTf: 60_000,
+  liqMin: 0,
+  speed: 1,
+};
 export const DEFAULT_LAYOUT: Layout = { col: 0.68, left: 0.62, r1: 0.46, r2: 0.26 };
 
 const S_KEY = "mt.settings.v1";

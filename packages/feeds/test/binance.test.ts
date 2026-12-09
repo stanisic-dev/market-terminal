@@ -43,11 +43,17 @@ describe("Binance parsers on recorded frames", () => {
 
   it("parses a liquidation order: SELL closes a long", () => {
     const f = M.find((m) => m.stream.includes("forceOrder"));
-    const sample = f?.data ?? { e: "forceOrder", o: { s: "BTCUSDT", S: "SELL", q: "0.5", p: "40000", ap: "40010", z: "0.5", T: 1 } };
+    const sample = f?.data ?? {
+      e: "forceOrder",
+      o: { s: "BTCUSDT", S: "SELL", q: "0.5", p: "40000", ap: "40010", z: "0.5", T: 1 },
+    };
     const l = parseBinanceForceOrder(sample);
     expect(["long", "short"]).toContain(l.liquidated);
     expect(l.qty).toBeGreaterThan(0);
-    const synthetic = parseBinanceForceOrder({ e: "forceOrder", o: { s: "BTCUSDT", S: "BUY", q: "2", p: "40000", ap: "0", z: "0", T: 5 } });
+    const synthetic = parseBinanceForceOrder({
+      e: "forceOrder",
+      o: { s: "BTCUSDT", S: "BUY", q: "2", p: "40000", ap: "0", z: "0", T: 5 },
+    });
     expect(synthetic).toMatchObject({ liquidated: "short", price: 40000, qty: 2 });
   });
 
@@ -75,7 +81,14 @@ describe("BinanceAdapter", () => {
     });
     a.on((e) => events.push(e));
     a.start(instrument("BTC"));
-    return { a, timers, events, fetches, depthSock: FakeSocket.last("/public/"), marketSock: FakeSocket.last("/market/") };
+    return {
+      a,
+      timers,
+      events,
+      fetches,
+      depthSock: FakeSocket.last("/public/"),
+      marketSock: FakeSocket.last("/market/"),
+    };
   }
 
   it("buffers diffs, merges the REST snapshot and goes live with a valid book", async () => {

@@ -3,7 +3,10 @@ import type { Timers, WebSocketCtor } from "hyperliquid-read";
 import type { Instrument } from "./symbols.js";
 import type { ConnectionState, FeedEvent, FeedListener, Venue } from "./types.js";
 
-export type FetchLike = (url: string, init?: { signal?: AbortSignal }) => Promise<{ ok: boolean; status: number; json(): Promise<unknown> }>;
+export type FetchLike = (
+  url: string,
+  init?: { signal?: AbortSignal },
+) => Promise<{ ok: boolean; status: number; json(): Promise<unknown> }>;
 
 export interface AdapterOptions {
   WebSocket?: WebSocketCtor;

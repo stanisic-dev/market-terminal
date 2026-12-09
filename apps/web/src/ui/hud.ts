@@ -38,7 +38,10 @@ export class Hud {
       ["wire", Number.isFinite(s.kbps) ? `${s.kbps.toFixed(1)} KB/s` : "replay"],
       ["worker / tick", `${s.workMs.toFixed(2)} ms`],
       ["JS heap", Number.isFinite(s.heapMb) ? `${s.heapMb.toFixed(1)} MB` : "n/a"],
-      ["history", `${((s.columns * s.columnMs) / 60000).toFixed(1)} / ${((s.capacity * s.columnMs) / 60000).toFixed(0)} min`],
+      [
+        "history",
+        `${((s.columns * s.columnMs) / 60000).toFixed(1)} / ${((s.capacity * s.columnMs) / 60000).toFixed(0)} min`,
+      ],
       ["strips/s", s.stripsPerSec.toFixed(0)],
       ["full repaints", String(s.fullRepaints)],
     ];

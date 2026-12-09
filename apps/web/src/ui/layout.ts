@@ -17,7 +17,12 @@ export function wireSplitters(get: () => Layout, set: (l: Layout) => void): void
     const key = el.dataset.split as keyof Layout;
     const vertical = el.classList.contains("v");
     const container = el.parentElement!;
-    const limits: Record<keyof Layout, [number, number]> = { col: [0.35, 0.85], left: [0.25, 0.85], r1: [0.15, 0.7], r2: [0.1, 0.6] };
+    const limits: Record<keyof Layout, [number, number]> = {
+      col: [0.35, 0.85],
+      left: [0.25, 0.85],
+      r1: [0.15, 0.7],
+      r2: [0.1, 0.6],
+    };
     const frac = (clientX: number, clientY: number): number => {
       const r = container.getBoundingClientRect();
       if (vertical) return (clientX - r.left) / r.width;

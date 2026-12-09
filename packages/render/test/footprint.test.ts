@@ -1,19 +1,32 @@
 import { buildFootprint, type Trade } from "orderflow-footprint";
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { BubbleAggregator, LIQ_BUCKETS, LiveFootprint, bubbleRadius, compactUsd, liqBucket, type Bubble } from "../src/index.js";
+import {
+  BubbleAggregator,
+  LIQ_BUCKETS,
+  LiveFootprint,
+  bubbleRadius,
+  compactUsd,
+  liqBucket,
+  type Bubble,
+} from "../src/index.js";
 
 const tr = (time: number, price: number, qty = 1, isBuyerMaker = false): Trade => ({ time, price, qty, isBuyerMaker });
 
 describe("LiveFootprint", () => {
   it("matches the batch builder on in-order trades", () => {
     fc.assert(
-      fc.property(fc.array(fc.tuple(fc.integer({ min: 0, max: 600_000 }), fc.integer({ min: 100, max: 120 }), fc.boolean()), { maxLength: 300 }), (raw) => {
-        const trades = raw.map(([t, p, m]) => tr(t, p, 1, m)).sort((a, b) => a.time - b.time);
-        const live = new LiveFootprint(60_000, 1, 1000);
-        for (const t of trades) live.push(t);
-        expect(live.candles()).toEqual(buildFootprint(trades, { timeframe: 60_000, rowSize: 1 }));
-      }),
+      fc.property(
+        fc.array(fc.tuple(fc.integer({ min: 0, max: 600_000 }), fc.integer({ min: 100, max: 120 }), fc.boolean()), {
+          maxLength: 300,
+        }),
+        (raw) => {
+          const trades = raw.map(([t, p, m]) => tr(t, p, 1, m)).sort((a, b) => a.time - b.time);
+          const live = new LiveFootprint(60_000, 1, 1000);
+          for (const t of trades) live.push(t);
+          expect(live.candles()).toEqual(buildFootprint(trades, { timeframe: 60_000, rowSize: 1 }));
+        },
+      ),
     );
   });
 

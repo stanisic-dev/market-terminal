@@ -15,7 +15,7 @@ const STATE_LABEL: Record<string, string> = {
 export function renderPills(root: HTMLElement, venues: VenueSummary[], replay: boolean): void {
   root.innerHTML = venues
     .map((v) => {
-      const label = replay ? "replay" : STATE_LABEL[v.state] ?? v.state;
+      const label = replay ? "replay" : (STATE_LABEL[v.state] ?? v.state);
       const title = `${VENUE_LABEL[v.venue]}: ${label}${v.detail ? ` — ${v.detail}` : ""}`;
       return `<span class="pill v-${v.venue}" data-state="${v.state}" data-venue="${v.venue}" title="${esc(title)}"><span class="st"></span><span class="dot"></span>${esc(VENUE_LABEL[v.venue]!)}</span>`;
     })

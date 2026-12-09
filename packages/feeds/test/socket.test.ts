@@ -56,7 +56,14 @@ describe("ManagedSocket", () => {
 
   it("treats a silent socket as dead and reconnects", () => {
     const timers = new FakeTimers();
-    const s = new ManagedSocket({ url: "wss://x", WebSocket: FakeSocket, timers, random: () => 0, staleMs: 5000, onMessage: () => {} });
+    const s = new ManagedSocket({
+      url: "wss://x",
+      WebSocket: FakeSocket,
+      timers,
+      random: () => 0,
+      staleMs: 5000,
+      onMessage: () => {},
+    });
     s.start();
     FakeSocket.last().open();
     timers.advance(5000);

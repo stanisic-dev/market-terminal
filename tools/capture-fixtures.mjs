@@ -23,10 +23,19 @@ const depth = capture("wss://fstream.binance.com/public/stream?streams=btcusdt@d
 const snapshot = new Promise((r) => setTimeout(r, 1500)).then(() =>
   fetch("https://fapi.binance.com/fapi/v1/depth?symbol=BTCUSDT&limit=100").then((r) => r.text()),
 );
-const market = capture("wss://fstream.binance.com/market/stream?streams=btcusdt@aggTrade/btcusdt@markPrice@1s/!forceOrder@arr", [], 60);
+const market = capture(
+  "wss://fstream.binance.com/market/stream?streams=btcusdt@aggTrade/btcusdt@markPrice@1s/!forceOrder@arr",
+  [],
+  60,
+);
 const bybit = capture(
   "wss://stream.bybit.com/v5/public/linear",
-  [{ op: "subscribe", args: ["orderbook.50.BTCUSDT", "publicTrade.BTCUSDT", "allLiquidation.BTCUSDT", "tickers.BTCUSDT"] }],
+  [
+    {
+      op: "subscribe",
+      args: ["orderbook.50.BTCUSDT", "publicTrade.BTCUSDT", "allLiquidation.BTCUSDT", "tickers.BTCUSDT"],
+    },
+  ],
   120,
 );
 const hl = capture(

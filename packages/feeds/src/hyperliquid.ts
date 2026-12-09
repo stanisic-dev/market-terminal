@@ -85,7 +85,15 @@ export class HyperliquidAdapter extends VenueAdapter {
     sock.subscribe<L2Book>({ type: "l2Book", coin, fast: true }, (data) => {
       const b = parseHlBook(data);
       if (this.sync.onSnapshot(b.time, b.bids, b.asks) === "applied") {
-        this.emit({ type: "book", venue: "hyperliquid", symbol: coin, ts: b.time, kind: "snapshot", bids: b.bids, asks: b.asks });
+        this.emit({
+          type: "book",
+          venue: "hyperliquid",
+          symbol: coin,
+          ts: b.time,
+          kind: "snapshot",
+          bids: b.bids,
+          asks: b.asks,
+        });
         this.status("live");
       }
     });

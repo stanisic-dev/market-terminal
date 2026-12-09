@@ -1,7 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { BinanceDiffSync, L2Book, SnapshotSync, UpdateIdSync, type BinanceDiff } from "../src/index.js";
 
-const diff = (U: number, u: number, pu: number, bids: [number, number][] = [], asks: [number, number][] = []): BinanceDiff => ({
+const diff = (
+  U: number,
+  u: number,
+  pu: number,
+  bids: [number, number][] = [],
+  asks: [number, number][] = [],
+): BinanceDiff => ({
   U,
   u,
   pu,

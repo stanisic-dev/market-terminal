@@ -7,3 +7,4 @@ packages/feeds/test/fixtures
 docs/media
 package-lock.json
 *.md
+tools/out/

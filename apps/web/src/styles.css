@@ -214,7 +214,11 @@ button {
 }
 .seg button[aria-checked="true"] {
   color: var(--text);
-  background: linear-gradient(135deg, color-mix(in srgb, var(--teal) 22%, transparent), color-mix(in srgb, var(--violet) 22%, transparent));
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--teal) 22%, transparent),
+    color-mix(in srgb, var(--violet) 22%, transparent)
+  );
 }
 .seg.sm button {
   height: 22px;

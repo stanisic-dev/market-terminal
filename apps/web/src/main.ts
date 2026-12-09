@@ -15,7 +15,16 @@ import { DARK, FootprintChart, LIGHT, type Theme } from "orderflow-footprint";
 import * as fmt from "./engine/format.js";
 import { HistoryCursor } from "./engine/history.js";
 import type { FromWorker, HeatSource, Mode, Tick, ToWorker, VenueSummary } from "./engine/protocol.js";
-import { loadLayout, loadSettings, resetLayout, saveLayout, saveSettings, urlOptions, type Layout, type Settings } from "./engine/settings.js";
+import {
+  loadLayout,
+  loadSettings,
+  resetLayout,
+  saveLayout,
+  saveSettings,
+  urlOptions,
+  type Layout,
+  type Settings,
+} from "./engine/settings.js";
 import { $, VENUE_LABEL, icon, modal, segmented, toast } from "./ui/dom.js";
 import { Hud } from "./ui/hud.js";
 import { applyLayout, wireSplitters } from "./ui/layout.js";
@@ -26,12 +35,27 @@ const COLUMN_MS = 100;
 const HISTORY_MIN = 10;
 const ROWS = 400;
 
-const FP_DARK: Theme = { ...DARK, background: "#060c18", grid: "rgba(120,160,220,0.08)", up: "#34d399", down: "#f87171", ask: "#5eead4", bid: "#fda4af", poc: "#fbbf24", imbalanceBuy: "#14b8a6", imbalanceSell: "#e11d48", absorption: "#a78bfa" };
+const FP_DARK: Theme = {
+  ...DARK,
+  background: "#060c18",
+  grid: "rgba(120,160,220,0.08)",
+  up: "#34d399",
+  down: "#f87171",
+  ask: "#5eead4",
+  bid: "#fda4af",
+  poc: "#fbbf24",
+  imbalanceBuy: "#14b8a6",
+  imbalanceSell: "#e11d48",
+  absorption: "#a78bfa",
+};
 const FP_LIGHT: Theme = { ...LIGHT, background: "#ffffff", absorption: "#6d28d9" };
 
 const store = window.localStorage;
 const url = urlOptions(location.search);
-const settings: Settings = loadSettings(store, INSTRUMENTS.map((i) => i.id));
+const settings: Settings = loadSettings(
+  store,
+  INSTRUMENTS.map((i) => i.id),
+);
 if (url.speed) settings.speed = url.speed;
 let layout: Layout = loadLayout(store);
 let inst: Instrument = instrument(settings.symbol);
@@ -56,7 +80,9 @@ function fpRow(): number {
 // ---------- theme ----------
 function applyTheme(): void {
   document.documentElement.dataset.theme = settings.theme;
-  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", settings.theme === "dark" ? "#02050b" : "#eef2f8");
+  document
+    .querySelector('meta[name="theme-color"]')
+    ?.setAttribute("content", settings.theme === "dark" ? "#02050b" : "#eef2f8");
   $("btn-theme").innerHTML = icon(settings.theme === "dark" ? "sun" : "moon");
   heat?.setTheme(settings.theme === "dark" ? HEATMAP_DARK : HEATMAP_LIGHT);
   fp?.setTheme(fpTheme());
@@ -72,10 +98,16 @@ const heat = new HeatmapView($("heat-base") as HTMLCanvasElement, $("heat-over")
   colWidth: 2,
   columnMs: COLUMN_MS,
   onHover: (h) => {
-    $("heat-readout").textContent = h ? `${fmt.price(h.price, inst.decimals)} · ${fmt.qty(h.size)} resting · ${fmt.clock(h.time)}` : "";
+    $("heat-readout").textContent = h
+      ? `${fmt.price(h.price, inst.decimals)} · ${fmt.qty(h.size)} resting · ${fmt.clock(h.time)}`
+      : "";
   },
 });
-const fp = new FootprintChart($("fp") as HTMLCanvasElement, { rowSize: fpRow(), theme: FP_DARK, priceDecimals: inst.decimals });
+const fp = new FootprintChart($("fp") as HTMLCanvasElement, {
+  rowSize: fpRow(),
+  theme: FP_DARK,
+  priceDecimals: inst.decimals,
+});
 const dom = new DomLadderView($("dom") as HTMLCanvasElement);
 let domDirty = true;
 const hud = new Hud($("hud"));
@@ -134,7 +166,15 @@ function onTick(t: Tick): void {
   lastTick = t;
   replayInfo = t.replay;
   if (t.venues.some((v) => v.state === "live" && Number.isFinite(v.mid))) everLive = true;
-  const seq = ring.push({ time: t.time, origin: t.origin, bids: t.bids, asks: t.asks, bestBid: t.bestBid, bestAsk: t.bestAsk, last: t.last });
+  const seq = ring.push({
+    time: t.time,
+    origin: t.origin,
+    bids: t.bids,
+    asks: t.asks,
+    bestBid: t.bestBid,
+    bestAsk: t.bestAsk,
+    last: t.last,
+  });
   heat.observe(seq);
   const src = settings.heat;
   for (const tr of t.trades) {
@@ -147,7 +187,8 @@ function onTick(t: Tick): void {
   aggregator.flush();
   // drop bubbles older than the history buffer
   const oldest = ring.time(ring.tail);
-  if (bubbles.length > 6000 || (bubbles[0] && bubbles[0].time < oldest)) bubbles = bubbles.filter((b) => b.time >= oldest);
+  if (bubbles.length > 6000 || (bubbles[0] && bubbles[0].time < oldest))
+    bubbles = bubbles.filter((b) => b.time >= oldest);
   if (t.liqs.length) {
     pushLiquidations($("liq-tape"), t.liqs, settings.liqMin, inst.decimals);
     updateLiqEmpty();
@@ -252,7 +293,12 @@ function renderChrome(): void {
     modeEl.title = "Live public WebSocket streams";
   }
   picker.set(
-    INSTRUMENTS.map((i) => ({ id: i.id, name: i.name, disabled: mode === "replay" && i.id !== "BTC", hint: mode === "replay" && i.id !== "BTC" ? "Live mode only" : "" })),
+    INSTRUMENTS.map((i) => ({
+      id: i.id,
+      name: i.name,
+      disabled: mode === "replay" && i.id !== "BTC",
+      hint: mode === "replay" && i.id !== "BTC" ? "Live mode only" : "",
+    })),
     inst.id,
   );
   $("heat-sub").textContent = `${VENUE_LABEL[settings.heat]} · $${+inst.rowSize.toFixed(6)} rows`;
@@ -362,7 +408,15 @@ function showHelp(): void {
   modal(
     "Keyboard shortcuts",
     "keyboard",
-    `<table>${rows.map(([k, d]) => `<tr><td>${k.split(" ").map((x) => (x.length <= 3 && x !== "/" && x !== "–" ? `<kbd>${x}</kbd>` : x)).join(" ")}</td><td>${d}</td></tr>`).join("")}</table>
+    `<table>${rows
+      .map(
+        ([k, d]) =>
+          `<tr><td>${k
+            .split(" ")
+            .map((x) => (x.length <= 3 && x !== "/" && x !== "–" ? `<kbd>${x}</kbd>` : x))
+            .join(" ")}</td><td>${d}</td></tr>`,
+      )
+      .join("")}</table>
      <p>Mouse on the heatmap: wheel zooms price, Shift + wheel zooms time, drag pans, double-click re-centres. On the footprint: wheel zooms time, drag pans, double-click refits.</p>
      <p>Data: public WebSocket streams of Binance USD-M, Bybit and Hyperliquid, straight to your browser. Nothing is sent anywhere else.</p>`,
   );
@@ -428,7 +482,13 @@ function loop(now: number): void {
       return out;
     };
     const cur = footprint.candles().at(-1);
-    dom.draw({ bids: flat(lastTick.domBids), asks: flat(lastTick.domAsks) }, inst.rowSize, fpTheme(), inst.decimals, cur?.levels ?? []);
+    dom.draw(
+      { bids: flat(lastTick.domBids), asks: flat(lastTick.domAsks) },
+      inst.rowSize,
+      fpTheme(),
+      inst.decimals,
+      cur?.levels ?? [],
+    );
     domDirty = false;
   }
   if (cursor.live && fpDirty && now - lastFp > 500) {
@@ -474,7 +534,11 @@ requestAnimationFrame(loop);
 if (url.mode === "auto") {
   setTimeout(() => {
     if (!everLive && mode === "live") {
-      toast("No live data reached this browser (WebSockets blocked or exchanges unavailable here). Playing a recorded 5-minute BTC session instead.", "warn", 12_000);
+      toast(
+        "No live data reached this browser (WebSockets blocked or exchanges unavailable here). Playing a recorded 5-minute BTC session instead.",
+        "warn",
+        12_000,
+      );
       start("replay");
     }
   }, url.fallbackMs);

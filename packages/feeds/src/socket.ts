@@ -1,4 +1,11 @@
-import { backoffDelay, realTimers, type BackoffOptions, type Timers, type WebSocketCtor, type WebSocketLike } from "hyperliquid-read";
+import {
+  backoffDelay,
+  realTimers,
+  type BackoffOptions,
+  type Timers,
+  type WebSocketCtor,
+  type WebSocketLike,
+} from "hyperliquid-read";
 
 export type SocketState = "idle" | "connecting" | "open" | "reconnecting" | "closed";
 

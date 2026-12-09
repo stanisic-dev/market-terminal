@@ -1,5 +1,12 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { BybitAdapter, instrument, mergeBybitTicker, parseBybitLiquidations, parseBybitTrades, type FeedEvent } from "../src/index.js";
+import {
+  BybitAdapter,
+  instrument,
+  mergeBybitTicker,
+  parseBybitLiquidations,
+  parseBybitTrades,
+  type FeedEvent,
+} from "../src/index.js";
 import frames from "./fixtures/bybit.json";
 import { FakeSocket, FakeTimers } from "./helpers.js";
 
@@ -15,16 +22,45 @@ describe("Bybit parsers", () => {
   });
 
   it("parses allLiquidation: S = Buy means a long was liquidated", () => {
-    const m = { topic: "allLiquidation.BTCUSDT", ts: 10, data: [{ T: 9, s: "BTCUSDT", S: "Buy", v: "0.25", p: "48000" }, { T: 9, s: "BTCUSDT", S: "Sell", v: "1", p: "48100" }] };
+    const m = {
+      topic: "allLiquidation.BTCUSDT",
+      ts: 10,
+      data: [
+        { T: 9, s: "BTCUSDT", S: "Buy", v: "0.25", p: "48000" },
+        { T: 9, s: "BTCUSDT", S: "Sell", v: "1", p: "48100" },
+      ],
+    };
     expect(parseBybitLiquidations(m).map((l) => l.liquidated)).toEqual(["long", "short"]);
-    const legacy = { topic: "liquidation.BTCUSDT", ts: 10, data: { updatedTime: 9, symbol: "BTCUSDT", side: "Sell", size: "2", price: "1" } };
+    const legacy = {
+      topic: "liquidation.BTCUSDT",
+      ts: 10,
+      data: { updatedTime: 9, symbol: "BTCUSDT", side: "Sell", size: "2", price: "1" },
+    };
     expect(parseBybitLiquidations(legacy)[0]).toMatchObject({ liquidated: "short", qty: 2 });
   });
 
   it("merges ticker deltas into the snapshot", () => {
-    const snap = { topic: "tickers.BTCUSDT", type: "snapshot", ts: 1, data: { symbol: "BTCUSDT", markPrice: "100", indexPrice: "101", fundingRate: "0.0001", fundingIntervalHour: "8", nextFundingTime: "5", openInterest: "7" } };
+    const snap = {
+      topic: "tickers.BTCUSDT",
+      type: "snapshot",
+      ts: 1,
+      data: {
+        symbol: "BTCUSDT",
+        markPrice: "100",
+        indexPrice: "101",
+        fundingRate: "0.0001",
+        fundingIntervalHour: "8",
+        nextFundingTime: "5",
+        openInterest: "7",
+      },
+    };
     const a = mergeBybitTicker({}, snap);
-    const b = mergeBybitTicker(a.state, { topic: "tickers.BTCUSDT", type: "delta", ts: 2, data: { symbol: "BTCUSDT", markPrice: "102", fundingRate: "" } });
+    const b = mergeBybitTicker(a.state, {
+      topic: "tickers.BTCUSDT",
+      type: "delta",
+      ts: 2,
+      data: { symbol: "BTCUSDT", markPrice: "102", fundingRate: "" },
+    });
     expect(b.event).toMatchObject({ mark: 102, index: 101, fundingIntervalHours: 8, openInterest: 7, ts: 2 });
     expect(b.event.funding).toBeUndefined();
   });
@@ -46,11 +82,18 @@ describe("BybitAdapter", () => {
 
   it("subscribes to book, trades, liquidations and ticker, and keeps a valid book", () => {
     const { a, s, events } = setup();
-    expect(JSON.parse(s.sent[0]!).args).toEqual(["orderbook.50.BTCUSDT", "publicTrade.BTCUSDT", "allLiquidation.BTCUSDT", "tickers.BTCUSDT"]);
+    expect(JSON.parse(s.sent[0]!).args).toEqual([
+      "orderbook.50.BTCUSDT",
+      "publicTrade.BTCUSDT",
+      "allLiquidation.BTCUSDT",
+      "tickers.BTCUSDT",
+    ]);
     for (const f of F) s.msg(f);
     s.msg({ op: "pong", success: true });
     expect(a.book.isValid()).toBe(true);
-    expect(events.filter((e) => e.type === "book").length).toBe(F.filter((m) => m.topic?.startsWith("orderbook")).length);
+    expect(events.filter((e) => e.type === "book").length).toBe(
+      F.filter((m) => m.topic?.startsWith("orderbook")).length,
+    );
     expect(events.some((e) => e.type === "status" && e.state === "live")).toBe(true);
     expect(events.some((e) => e.type === "trade")).toBe(true);
     expect(events.some((e) => e.type === "ticker")).toBe(true);

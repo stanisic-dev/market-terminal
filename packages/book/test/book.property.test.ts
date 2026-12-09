@@ -4,7 +4,10 @@ import { BinanceDiffSync, L2Book, SideBook, UpdateIdSync, type BinanceDiff, type
 
 // Prices on a tick grid so equality is exact, like real venue prices.
 const price = fc.integer({ min: 1, max: 400 }).map((t) => t / 4);
-const size = fc.oneof(fc.constant(0), fc.integer({ min: 1, max: 1000 }).map((x) => x / 10));
+const size = fc.oneof(
+  fc.constant(0),
+  fc.integer({ min: 1, max: 1000 }).map((x) => x / 10),
+);
 const ops = fc.array(fc.tuple(price, size), { maxLength: 300 });
 
 function model(updates: [number, number][]): Map<number, number> {
@@ -116,27 +119,31 @@ describe("BinanceDiffSync properties", () => {
 describe("UpdateIdSync properties", () => {
   it("any skipped id is a gap; in-order deltas reproduce the model", () => {
     fc.assert(
-      fc.property(fc.array(ops, { minLength: 1, maxLength: 30 }), fc.option(fc.nat(), { nil: undefined }), (batches, skipRaw) => {
-        const s = new UpdateIdSync(new L2Book());
-        s.onMessage({ type: "snapshot", u: 10, time: 0, bids: [], asks: [] });
-        const skip = skipRaw === undefined ? -1 : skipRaw % batches.length;
-        let u = 10;
-        let sawGap = false;
-        const applied: [number, number][] = [];
-        batches.forEach((b, i) => {
-          u += 1;
-          if (i === skip) return;
-          const r = s.onMessage({ type: "delta", u, time: u, bids: b, asks: [] });
-          if (r === "gap") sawGap = true;
-          if (r === "applied") applied.push(...b);
-        });
-        const gapExpected = skip >= 0 && skip < batches.length - 1;
-        expect(sawGap).toBe(gapExpected);
-        if (skip < 0) {
-          const m = model(applied);
-          expect(s.book.bids.depth).toBe(m.size);
-        }
-      }),
+      fc.property(
+        fc.array(ops, { minLength: 1, maxLength: 30 }),
+        fc.option(fc.nat(), { nil: undefined }),
+        (batches, skipRaw) => {
+          const s = new UpdateIdSync(new L2Book());
+          s.onMessage({ type: "snapshot", u: 10, time: 0, bids: [], asks: [] });
+          const skip = skipRaw === undefined ? -1 : skipRaw % batches.length;
+          let u = 10;
+          let sawGap = false;
+          const applied: [number, number][] = [];
+          batches.forEach((b, i) => {
+            u += 1;
+            if (i === skip) return;
+            const r = s.onMessage({ type: "delta", u, time: u, bids: b, asks: [] });
+            if (r === "gap") sawGap = true;
+            if (r === "applied") applied.push(...b);
+          });
+          const gapExpected = skip >= 0 && skip < batches.length - 1;
+          expect(sawGap).toBe(gapExpected);
+          if (skip < 0) {
+            const m = model(applied);
+            expect(s.book.bids.depth).toBe(m.size);
+          }
+        },
+      ),
     );
   });
 });

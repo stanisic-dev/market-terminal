@@ -226,7 +226,12 @@ export class HeatmapView {
 
   private paintHeat(end: number): void {
     const normDrift = this.paintedNorm > 0 ? Math.abs(this.norm.value / this.paintedNorm - 1) : 1;
-    const full = this.dirtyAll || this.paintedView !== this.view || normDrift > 0.25 || end < this.paintedEnd || end - this.paintedEnd >= this.slots;
+    const full =
+      this.dirtyAll ||
+      this.paintedView !== this.view ||
+      normDrift > 0.25 ||
+      end < this.paintedEnd ||
+      end - this.paintedEnd >= this.slots;
     if (full) {
       this.offCtx.fillStyle = this.o.theme.background;
       this.offCtx.fillRect(0, 0, this.off.width, this.off.height);

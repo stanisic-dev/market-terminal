@@ -61,13 +61,30 @@ const timer = setInterval(() => {
   for (const e of coalescer.flush()) w.push(inBand(e), now);
 }, FLUSH_MS);
 
-setTimeout(() => {
-  clearInterval(timer);
-  const stats = adapters.map((a) => [a.venue, a.stats()]);
-  for (const a of adapters) a.stop();
-  const text = w.finish(`${inst.id} perpetuals on Binance USD-M, Bybit linear and Hyperliquid, recorded live from public streams`);
-  const gz = gzipSync(text, { level: 9 });
-  writeFileSync(out, gz);
-  console.log(JSON.stringify({ records: w.records, rawMB: +(text.length / 1e6).toFixed(2), gzMB: +(gz.length / 1e6).toFixed(2), counts, stats }, null, 1));
-  process.exit(0);
-}, Number(secs) * 1000);
+setTimeout(
+  () => {
+    clearInterval(timer);
+    const stats = adapters.map((a) => [a.venue, a.stats()]);
+    for (const a of adapters) a.stop();
+    const text = w.finish(
+      `${inst.id} perpetuals on Binance USD-M, Bybit linear and Hyperliquid, recorded live from public streams`,
+    );
+    const gz = gzipSync(text, { level: 9 });
+    writeFileSync(out, gz);
+    console.log(
+      JSON.stringify(
+        {
+          records: w.records,
+          rawMB: +(text.length / 1e6).toFixed(2),
+          gzMB: +(gz.length / 1e6).toFixed(2),
+          counts,
+          stats,
+        },
+        null,
+        1,
+      ),
+    );
+    process.exit(0);
+  },
+  Number(secs) * 1000,
+);

@@ -36,6 +36,13 @@ describe("HyperliquidAdapter", () => {
 
   it("skips missing context fields", () => {
     const e = parseHlCtx({ coin: "ETH", ctx: { markPx: "3000", funding: "bad" } }, 5);
-    expect(e).toEqual({ type: "ticker", venue: "hyperliquid", symbol: "ETH", ts: 5, fundingIntervalHours: 1, mark: 3000 });
+    expect(e).toEqual({
+      type: "ticker",
+      venue: "hyperliquid",
+      symbol: "ETH",
+      ts: 5,
+      fundingIntervalHours: 1,
+      mark: 3000,
+    });
   });
 });

@@ -3,7 +3,9 @@
 export const dash = "—";
 
 export function price(v: number, decimals: number): string {
-  return Number.isFinite(v) ? v.toLocaleString("en-US", { minimumFractionDigits: decimals, maximumFractionDigits: decimals }) : dash;
+  return Number.isFinite(v)
+    ? v.toLocaleString("en-US", { minimumFractionDigits: decimals, maximumFractionDigits: decimals })
+    : dash;
 }
 
 export function bps(v: number, digits = 2): string {

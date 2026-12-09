@@ -13,7 +13,12 @@ export function esc(s: string): string {
   return s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 }
 
-export const VENUE_LABEL: Record<string, string> = { binance: "Binance", bybit: "Bybit", hyperliquid: "Hyperliquid", all: "All venues" };
+export const VENUE_LABEL: Record<string, string> = {
+  binance: "Binance",
+  bybit: "Bybit",
+  hyperliquid: "Hyperliquid",
+  all: "All venues",
+};
 
 /** Accessible segmented radio group built from buttons. */
 export function segmented<T extends string | number>(
