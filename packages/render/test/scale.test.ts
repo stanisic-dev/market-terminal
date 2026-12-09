@@ -36,8 +36,8 @@ describe("price mapping", () => {
 });
 
 describe("Normaliser", () => {
-  it("tracks a high percentile slowly and maps sizes to 0..1 on a log scale", () => {
-    const n = new Normaliser(0.5, 0.5);
+  it("tracks a high percentile slowly and maps sizes to 0..1 on a power curve", () => {
+    const n = new Normaliser(0.5, 0.5, 1);
     expect(n.intensity(5)).toBe(0);
     expect(n.update([0, 0])).toBe(0);
     n.update([1, 2, 3, 4]);
@@ -47,8 +47,8 @@ describe("Normaliser", () => {
     expect(n.intensity(0)).toBe(0);
     expect(n.intensity(5)).toBe(1);
     expect(n.intensity(500)).toBe(1);
-    expect(n.intensity(2)).toBeGreaterThan(0);
-    expect(n.intensity(2)).toBeLessThan(1);
+    expect(n.intensity(2)).toBeCloseTo(0.4);
+    expect(new Normaliser().gamma).toBe(0.8);
     n.reset();
     expect(n.value).toBe(0);
   });

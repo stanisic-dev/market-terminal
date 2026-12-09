@@ -41,7 +41,9 @@ export class Normaliser {
 
   constructor(
     private readonly alpha = 0.02,
-    private readonly quantile = 0.985,
+    private readonly quantile = 0.995,
+    /** Contrast curve: < 1 lifts thin liquidity, > 1 keeps only walls bright. */
+    readonly gamma = 0.8,
   ) {}
 
   get value(): number {
@@ -58,10 +60,10 @@ export class Normaliser {
     return this.ref;
   }
 
-  /** 0..1 on a log scale, saturating at the reference level. */
+  /** 0..1 on a power curve, saturating at the reference level. */
   intensity(size: number): number {
     if (!(size > 0) || !(this.ref > 0)) return 0;
-    return Math.min(1, Math.log1p(size) / Math.log1p(this.ref));
+    return Math.min(1, Math.pow(size / this.ref, this.gamma));
   }
 
   reset(): void {

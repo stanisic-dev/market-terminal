@@ -96,6 +96,7 @@ export class HeatmapView {
   private h = 0;
   private dpr = 1;
   private dirtyAll = true;
+  private needInit = true;
   private pointer: { x: number; y: number } | null = null;
   private drag: { y: number; view: PriceView } | null = null;
   private ro: ResizeObserver | null = null;
@@ -150,7 +151,7 @@ export class HeatmapView {
     this.o.decimals = decimals;
     this.norm.reset();
     this.followPrice = true;
-    this.view = { top: 1, bottom: 0 };
+    this.needInit = true;
     this.dirtyAll = true;
   }
 
@@ -200,13 +201,22 @@ export class HeatmapView {
     const t0 = performance.now();
     const endCol = this.ring.get(end);
     if (endCol) {
-      const mark = Number.isFinite(endCol.last) ? endCol.last : (endCol.bestBid + endCol.bestAsk) / 2;
-      if (this.view.top <= this.view.bottom || this.view.top === 1) {
-        const span = this.o.rowSize * Math.max(40, this.h / 4);
-        this.view = { top: mark + span / 2, bottom: mark - span / 2 };
-      } else if (this.followPrice) {
-        this.view = follow(this.view, mark);
+      const mid = (endCol.bestBid + endCol.bestAsk) / 2;
+      const mark = Number.isFinite(endCol.last) ? endCol.last : mid;
+      if (Number.isFinite(mark)) {
+        if (!(this.view.top > this.view.bottom) || this.needInit) {
+          const span = this.o.rowSize * Math.max(40, this.h / 4);
+          this.view = { top: mark + span / 2, bottom: mark - span / 2 };
+          this.needInit = false;
+        } else if (this.followPrice) {
+          this.view = follow(this.view, mark);
+        }
       }
+    }
+    if (this.needInit) {
+      this.composite(-1);
+      this.drawOverlay(-1, bubbles, minBubbleUsd);
+      return;
     }
     this.paintHeat(end);
     this.composite(end);
@@ -243,14 +253,16 @@ export class HeatmapView {
     const rs = this.o.rowSize;
     const rows = this.ring.rows;
     const bg = this.lut[0]!;
-    const scale = this.norm.value > 0 ? 255 / Math.log1p(this.norm.value) : 0;
+    // Precompute: index = 255 · min(1, (size/ref)^γ). Done per pixel row, so keep it cheap.
+    const inv = this.norm.value > 0 ? 1 / this.norm.value : 0;
+    const g = this.norm.gamma;
     for (let y = 0; y < H; y++) {
       const price = v.top - ((y + 0.5) / H) * (v.top - v.bottom);
       const r = Math.floor((price - c.origin) / rs);
       let color = bg;
       if (r >= 0 && r < rows) {
         const size = c.bids[r]! + c.asks[r]!;
-        if (size > 0) color = this.lut[Math.min(255, Math.round(Math.log1p(size) * scale))]!;
+        if (size > 0) color = this.lut[Math.min(255, Math.round(255 * Math.pow(size * inv, g)))]!;
       }
       const o = y * cw;
       for (let k = 0; k < cw; k++) px[o + k] = color;
@@ -436,7 +448,7 @@ export class HeatmapView {
 
   private onDouble = () => {
     this.followPrice = true;
-    this.view = { top: 1, bottom: 0 };
+    this.needInit = true;
   };
 
   /** Programmatic zoom (keyboard +/-). */
