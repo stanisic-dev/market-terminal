@@ -1,0 +1,79 @@
+{
+  "labels": [
+    { "name": "feeds", "color": "1f6feb", "description": "Venue adapters, sockets, sequencing" },
+    { "name": "book", "color": "8957e5", "description": "Order book and checkers" },
+    { "name": "render", "color": "d29922", "description": "Heatmap, footprint, ladder, canvas" },
+    { "name": "ui", "color": "3fb950", "description": "Controls, layout, themes, accessibility" },
+    { "name": "replay", "color": "bf4b8a", "description": "Recorder, replay format and samples" },
+    { "name": "perf", "color": "f85149", "description": "Frame time, memory, worker throughput" },
+    { "name": "docs", "color": "6e7681", "description": "README, ADRs, guides" },
+    { "name": "good first issue", "color": "7ee787", "description": "Small and well defined" }
+  ],
+  "milestones": [
+    {
+      "title": "v1.1 — More replays",
+      "description": "ETH, SOL and HYPE recordings, a recording picker and a busier BTC session."
+    },
+    {
+      "title": "v1.2 — More venues",
+      "description": "OKX and Coinbase International adapters with live checksum validation."
+    },
+    { "title": "v1.3 — Book behaviour", "description": "Iceberg / refill and pulled-liquidity markers on the heatmap." }
+  ],
+  "issues": [
+    {
+      "title": "Record ETH, SOL and HYPE replay sessions",
+      "milestone": "v1.1 — More replays",
+      "labels": ["replay"],
+      "body": "Run `npm run record` for each instrument (5 minutes, ≤ 3 MB gzip) and add them under `apps/web/public/replay/`."
+    },
+    {
+      "title": "Let the symbol picker switch recordings in replay mode",
+      "milestone": "v1.1 — More replays",
+      "labels": ["ui", "replay"],
+      "body": "Today replay is BTC only and the picker shows a toast. Load `<sym>.ndjson.gz` when it exists."
+    },
+    {
+      "title": "Re-record the BTC sample during a volatile hour",
+      "milestone": "v1.1 — More replays",
+      "labels": ["replay", "good first issue"],
+      "body": "The current sample has one liquidation print. A session around a US data release would show the tape properly."
+    },
+    {
+      "title": "OKX USDT-swap adapter with CRC-32 checksum validation",
+      "milestone": "v1.2 — More venues",
+      "labels": ["feeds", "book"],
+      "body": "OKX `books` publishes a checksum per update. Validate it with `bookChecksum` and emit `gap` on mismatch."
+    },
+    {
+      "title": "Coinbase International perpetuals adapter",
+      "milestone": "v1.2 — More venues",
+      "labels": ["feeds"],
+      "body": "Level-2 channel, trades and funding. Capture fixtures first."
+    },
+    {
+      "title": "Colour heatmap cells by venue in the All-venues view",
+      "milestone": "v1.2 — More venues",
+      "labels": ["render"],
+      "body": "Blend per-venue colours by share of the row's size so a wall shows whose liquidity it is."
+    },
+    {
+      "title": "Mark refilling levels (iceberg candidates)",
+      "milestone": "v1.3 — Book behaviour",
+      "labels": ["render", "book"],
+      "body": "A level that is traded through and refills within N ms gets a marker. Needs a precise definition and tests on recorded data."
+    },
+    {
+      "title": "Mark liquidity pulled just before price reaches it",
+      "milestone": "v1.3 — Book behaviour",
+      "labels": ["render", "book"],
+      "body": "Detect size that disappears within K rows of the touch without trades. Show it as a fading outline."
+    },
+    {
+      "title": "Export the visible window as a replay file",
+      "milestone": "v1.3 — Book behaviour",
+      "labels": ["replay", "ui"],
+      "body": "Download the events behind the current ring window in replay format v1."
+    }
+  ]
+}

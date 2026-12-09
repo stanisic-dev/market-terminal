@@ -1,0 +1,77 @@
+# Changelog
+
+All notable changes to this project are documented here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
+
+## [1.0.0] - 2026-12-09
+
+### Added
+
+- Dockerfile and compose file serving the static build from nginx with a strict CSP.
+- Release workflow: a `v*` tag builds, tests and publishes a GitHub Release with the built site attached.
+- Hero clip and screenshots in `docs/media`; README, architecture notes and six ADRs.
+
+### Changed
+
+- Venue table hides secondary columns (OI, lag, APR, msg/s, mid Δ) when its panel is narrow.
+
+## [0.5.0] - 2026-12-09
+
+### Added
+
+- Playwright end-to-end suite on replay mode: rendering, pause and scrub, theme and layout persistence, help dialog,
+  HUD, liquidation filter, symbol picker, phone layout and the automatic fallback when sockets are blocked.
+- CI workflow: lint, typecheck, coverage, build and e2e on Node 22 and 24; GitHub Pages deploy from `main`.
+
+### Fixed
+
+- Pausing on the newest column did not show the paused state until the cursor moved.
+- The help dialog's focus trap counted SVG `<use href>` elements as focusable and let Tab escape.
+- The composite ("All venues") DOM could show a crossed touch when venues traded a few dollars apart.
+
+## [0.4.0] - 2026-12-09
+
+### Added
+
+- The terminal: feed worker, market engine, heatmap, footprint with CVD and volume profile, DOM ladder, venue
+  comparison, liquidation tape with size buckets, performance HUD.
+- Symbol picker (BTC, ETH, SOL, HYPE), heat source switch, resizable panels saved in `localStorage`, dark and light
+  themes, keyboard shortcuts, pause/scrub/replay of the last 10 minutes.
+- Five-minute recorder and a bundled BTC replay sample (1.9 MB gzip); automatic fallback to it when live data does
+  not arrive.
+
+## [0.3.0] - 2026-12-09
+
+### Added
+
+- `@market-terminal/render`: column ring buffer, price scales, streaming intensity normaliser, colour LUTs, live
+  footprint and trade-bubble aggregation, heatmap and DOM canvas views.
+
+## [0.2.0] - 2026-12-09
+
+### Added
+
+- `@market-terminal/feeds`: managed WebSocket with backoff and stale detection; Binance USD-M, Bybit linear and
+  Hyperliquid adapters with sequence checks; book coalescer; replay writer, parser and player.
+
+### Fixed
+
+- Hyperliquid `l2Book` is subscribed with `fast: true`; the default feed only updates every few seconds.
+
+## [0.1.0] - 2026-12-09
+
+### Added
+
+- Monorepo scaffold (npm workspaces, TypeScript, Vite, Vitest, ESLint, Prettier).
+- `@market-terminal/book`: sorted L2 book, Binance/Bybit/snapshot sequence checkers, CRC-32 book checksum, property tests.
+- Vendored `orderflow-footprint` and `hyperliquid-read`.
+
+[Unreleased]: https://github.com/stanisic-dev/market-terminal/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/stanisic-dev/market-terminal/compare/v0.5.0...v1.0.0
+[0.5.0]: https://github.com/stanisic-dev/market-terminal/compare/v0.4.0...v0.5.0
+[0.4.0]: https://github.com/stanisic-dev/market-terminal/compare/v0.3.0...v0.4.0
+[0.3.0]: https://github.com/stanisic-dev/market-terminal/compare/v0.2.0...v0.3.0
+[0.2.0]: https://github.com/stanisic-dev/market-terminal/compare/v0.1.0...v0.2.0
+[0.1.0]: https://github.com/stanisic-dev/market-terminal/releases/tag/v0.1.0

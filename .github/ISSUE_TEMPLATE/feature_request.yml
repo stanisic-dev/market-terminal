@@ -1,0 +1,22 @@
+name: Feature request
+description: A new panel, venue, control or measurement
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What do you want to see or do?
+      description: Describe the trading or analysis question it helps answer.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: How it could work
+  - type: checkboxes
+    id: scope
+    attributes:
+      label: Scope
+      options:
+        - label: It works with public market data only (no keys, no accounts)
+          required: true

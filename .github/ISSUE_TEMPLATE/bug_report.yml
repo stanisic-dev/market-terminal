@@ -1,0 +1,33 @@
+name: Bug report
+description: Something is drawn wrong, a feed misbehaves, or the app breaks
+labels: ["bug"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you saw, and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: "1. Open ?mode=live\n2. Switch to ETH\n3. ..."
+    validations:
+      required: true
+  - type: dropdown
+    id: mode
+    attributes:
+      label: Mode
+      options: [live, replay, auto fallback]
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and OS
+      placeholder: Chrome 131 on macOS 15
+  - type: textarea
+    id: hud
+    attributes:
+      label: Performance HUD
+      description: Press H and paste or screenshot the numbers if this is about speed.
