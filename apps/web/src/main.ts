@@ -131,7 +131,15 @@ function start(m: Mode): void {
   mode = m;
   if (m === "replay") inst = instrument("BTC");
   resetData();
-  send({ type: "start", mode: m, instrument: inst.id, heat: settings.heat, replayUrl, speed: settings.speed });
+  send({
+    type: "start",
+    mode: m,
+    instrument: inst.id,
+    heat: settings.heat,
+    replayUrl,
+    speed: settings.speed,
+    ...(url.venues ? { venues: url.venues } : {}),
+  });
   renderChrome();
 }
 
@@ -457,7 +465,7 @@ let lastFp = 0;
 let lastTable = 0;
 let stripsAt = 0;
 let frameMsAvg = 0;
-let paintedEnd = -2;
+let paintedTransport = "";
 
 function loop(now: number): void {
   const dt = now - lastFrame;
@@ -471,9 +479,10 @@ function loop(now: number): void {
     heat.frame(end, visible, inst.minBubbleUsd);
     frameMsAvg = frameMsAvg * 0.9 + heat.stats.frameMs * 0.1;
   }
-  if (end !== paintedEnd) {
+  const transportKey = `${end}|${cursor.live}|${cursor.playing}`;
+  if (transportKey !== paintedTransport) {
     renderTransport();
-    paintedEnd = end;
+    paintedTransport = transportKey;
   }
   if (cursor.live && domDirty && lastTick) {
     const flat = (a: Float64Array) => {

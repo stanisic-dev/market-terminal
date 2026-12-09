@@ -81,7 +81,11 @@ export function modal(title: string, iconId: string, bodyHtml: string): () => vo
     <header>${icon(iconId)}<h2 id="modal-title">${esc(title)}</h2><span class="grow"></span>
     <button class="btn icon" data-close aria-label="Close">${icon("close")}</button></header>${bodyHtml}</div>`;
   root.appendChild(wrap);
-  const focusables = () => [...wrap.querySelectorAll<HTMLElement>("button, [href], [tabindex]:not([tabindex='-1'])")];
+  const focusables = () => [
+    ...wrap.querySelectorAll<HTMLElement>(
+      "button:not([disabled]), a[href], input, select, [tabindex]:not([tabindex='-1'])",
+    ),
+  ];
   const close = () => {
     wrap.remove();
     document.removeEventListener("keydown", onKey, true);
@@ -97,7 +101,10 @@ export function modal(title: string, iconId: string, bodyHtml: string): () => vo
       if (!f.length) return;
       const first = f[0]!;
       const last = f[f.length - 1]!;
-      if (e.shiftKey && document.activeElement === first) {
+      if (!wrap.contains(document.activeElement)) {
+        first.focus();
+        e.preventDefault();
+      } else if (e.shiftKey && document.activeElement === first) {
         last.focus();
         e.preventDefault();
       } else if (!e.shiftKey && document.activeElement === last) {
@@ -113,5 +120,9 @@ export function modal(title: string, iconId: string, bodyHtml: string): () => vo
     if (e.target === wrap || (e.target as HTMLElement).closest("[data-close]")) close();
   });
   focusables()[0]?.focus();
+  // a key that opened the dialog can still move focus after this call returns; claim it again
+  setTimeout(() => {
+    if (wrap.isConnected && !wrap.contains(document.activeElement)) focusables()[0]?.focus();
+  }, 0);
   return close;
 }
