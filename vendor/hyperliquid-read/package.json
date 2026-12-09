@@ -1,0 +1,10 @@
+{
+  "name": "hyperliquid-read",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A small read-only Hyperliquid client: markets, mids, L2 book, trades, funding, and an address's positions, orders and fills, plus WebSocket subscriptions with reconnect and backoff. No signing, no trading.",
+  "type": "module",
+  "exports": { ".": "./src/index.ts" },
+  "license": "MIT",
+  "author": "Stanišić (stanisic-dev)"
+}

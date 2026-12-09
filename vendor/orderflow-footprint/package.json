@@ -1,0 +1,10 @@
+{
+  "name": "orderflow-footprint",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Footprint candles from raw trades: bid x ask per price, diagonal and stacked imbalances, delta and CVD, POC and volume profile, absorption, a DOM ladder, and a canvas chart with zoom and pan. Zero runtime dependencies.",
+  "type": "module",
+  "exports": { ".": "./src/index.ts" },
+  "license": "MIT",
+  "author": "Stanišić (stanisic-dev)"
+}
