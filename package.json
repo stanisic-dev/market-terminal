@@ -19,7 +19,7 @@
     "lint": "eslint . && prettier --check .",
     "format": "prettier --write .",
     "e2e": "npm run build && playwright test",
-    "record": "node tools/record.mjs",
+    "record": "tsx tools/record.ts",
     "verify": "npm run lint && npm run typecheck && npm run coverage && npm run e2e"
   },
   "author": "Stanišić (stanisic-dev)",
@@ -40,6 +40,7 @@
     "eslint": "^9.39.5",
     "fast-check": "^4.11.0",
     "prettier": "^3.10.2",
+    "tsx": "^4.23.15",
     "typescript": "^5.9.3",
     "typescript-eslint": "^8.75.0",
     "vite": "^8.4.2",
