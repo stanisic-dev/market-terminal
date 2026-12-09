@@ -71,5 +71,7 @@ describe("settings", () => {
     expect(urlOptions("?mode=replay&speed=4")).toEqual({ mode: "replay", fallbackMs: 8000, speed: 4 });
     expect(urlOptions("?mode=live&fallback=1500")).toEqual({ mode: "live", fallbackMs: 1500 });
     expect(urlOptions("?mode=x&fallback=-1&speed=abc")).toEqual({ mode: "auto", fallbackMs: 8000 });
+    expect(urlOptions("?venues=Bybit,kraken,bybit,hyperliquid").venues).toEqual(["bybit", "hyperliquid"]);
+    expect(urlOptions("?venues=kraken").venues).toBeUndefined();
   });
 });

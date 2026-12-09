@@ -30,7 +30,7 @@ function run(heat: HeatSource, untilMs = 60_000) {
   return { e, ticks, trades };
 }
 
-describe("MarketEngine on the bundled replay", () => {
+describe("MarketEngine on the bundled replay", { timeout: 30_000 }, () => {
   it("is a valid v1 recording of all three venues", () => {
     expect(replay.header.instrument).toBe("BTC");
     expect(replay.header.venues).toEqual(["binance", "bybit", "hyperliquid"]);

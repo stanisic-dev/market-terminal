@@ -5,7 +5,15 @@ export type Mode = "live" | "replay";
 
 /** main → worker */
 export type ToWorker =
-  | { type: "start"; mode: Mode; instrument: string; heat: HeatSource; replayUrl: string; speed: number }
+  | {
+      type: "start";
+      mode: Mode;
+      instrument: string;
+      heat: HeatSource;
+      replayUrl: string;
+      speed: number;
+      venues?: Venue[];
+    }
   | { type: "heat"; heat: HeatSource }
   | { type: "stop" };
 

@@ -1,3 +1,4 @@
+import { VENUES, type Venue } from "@market-terminal/feeds";
 import type { HeatSource } from "./protocol.js";
 
 export interface Settings {
@@ -88,12 +89,29 @@ export function resetLayout(s: StorageLike): Layout {
   return { ...DEFAULT_LAYOUT };
 }
 
-/** URL switches: ?mode=live|replay|auto, ?fallback=<ms>, ?speed=<n>. */
-export function urlOptions(search: string): { mode: "live" | "replay" | "auto"; fallbackMs: number; speed?: number } {
+export interface UrlOptions {
+  mode: "live" | "replay" | "auto";
+  fallbackMs: number;
+  speed?: number;
+  /** Only connect to these venues in live mode. */
+  venues?: Venue[];
+}
+
+/** URL switches: ?mode=live|replay|auto, ?fallback=<ms>, ?speed=<n>, ?venues=binance,bybit. */
+export function urlOptions(search: string): UrlOptions {
   const q = new URLSearchParams(search);
   const m = q.get("mode");
   const mode = m === "live" || m === "replay" ? m : "auto";
   const f = Number(q.get("fallback"));
   const sp = Number(q.get("speed"));
-  return { mode, fallbackMs: f > 0 ? f : 8000, ...(sp > 0 ? { speed: sp } : {}) };
+  const vs = (q.get("venues") ?? "")
+    .split(",")
+    .map((x) => x.trim().toLowerCase())
+    .filter((x): x is Venue => (VENUES as readonly string[]).includes(x));
+  return {
+    mode,
+    fallbackMs: f > 0 ? f : 8000,
+    ...(sp > 0 ? { speed: sp } : {}),
+    ...(vs.length ? { venues: [...new Set(vs)] } : {}),
+  };
 }

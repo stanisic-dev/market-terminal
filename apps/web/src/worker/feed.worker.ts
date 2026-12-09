@@ -102,7 +102,7 @@ async function start(m: Extract<ToWorker, { type: "start" }>): Promise<void> {
   const inst = instrument(m.mode === "replay" ? "BTC" : m.instrument);
   engine = new MarketEngine(inst, m.heat);
   if (m.mode === "live") {
-    adapters = VENUES.map((v) => createAdapter(v));
+    adapters = (m.venues ?? VENUES).map((v) => createAdapter(v));
     for (const a of adapters) {
       a.on((e) => feed(e, Date.now()));
       a.start(inst);
