@@ -1,0 +1,12 @@
+{
+  "name": "@market-terminal/book",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "license": "MIT",
+  "author": "Stanišić (stanisic-dev)",
+  "description": "L2 order-book engine: sorted price levels, snapshot + diff merge, sequence guards, integrity checks."
+}

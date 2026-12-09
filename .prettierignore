@@ -1,0 +1,9 @@
+node_modules
+dist
+coverage
+vendor
+apps/web/public/replay
+packages/feeds/test/fixtures
+docs/media
+package-lock.json
+*.md

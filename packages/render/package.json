@@ -1,0 +1,15 @@
+{
+  "name": "@market-terminal/render",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "license": "MIT",
+  "author": "Stanišić (stanisic-dev)",
+  "description": "Canvas renderers: order-book heatmap on a ring buffer, trade bubbles, DOM ladder.",
+  "dependencies": {
+    "orderflow-footprint": "0.1.0"
+  }
+}

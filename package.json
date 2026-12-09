@@ -1,0 +1,48 @@
+{
+  "name": "market-terminal",
+  "private": true,
+  "version": "0.1.0",
+  "description": "A browser-only market microstructure terminal on live public data: Bookmap-style heatmap, footprint, CVD, DOM, liquidations and venue comparison for Binance, Bybit and Hyperliquid.",
+  "type": "module",
+  "workspaces": [
+    "vendor/*",
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev -w @market-terminal/web",
+    "build": "npm run build -w @market-terminal/web",
+    "preview": "npm run preview -w @market-terminal/web",
+    "test": "vitest run",
+    "coverage": "vitest run --coverage",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint . && prettier --check .",
+    "format": "prettier --write .",
+    "e2e": "npm run build && playwright test",
+    "record": "node tools/record.mjs",
+    "verify": "npm run lint && npm run typecheck && npm run coverage && npm run e2e"
+  },
+  "author": "Stanišić (stanisic-dev)",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
+  "homepage": "https://stanisic-dev.github.io/market-terminal/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/stanisic-dev/market-terminal.git"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "@playwright/test": "^1.65.2",
+    "@types/node": "^22.20.7",
+    "@vitest/coverage-v8": "^5.1.2",
+    "eslint": "^9.39.5",
+    "fast-check": "^4.11.0",
+    "prettier": "^3.10.2",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.75.0",
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2"
+  }
+}

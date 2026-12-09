@@ -1,0 +1,16 @@
+{
+  "name": "@market-terminal/feeds",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "license": "MIT",
+  "author": "Stanišić (stanisic-dev)",
+  "description": "Venue adapters for Binance USD-M, Bybit linear and Hyperliquid: public WebSocket streams normalised into one event model.",
+  "dependencies": {
+    "@market-terminal/book": "0.1.0",
+    "hyperliquid-read": "0.1.0"
+  }
+}
