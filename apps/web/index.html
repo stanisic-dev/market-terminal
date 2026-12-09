@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>market-terminal — live order-book heatmap, footprint and liquidations in the browser</title>
+    <meta name="description" content="A browser-only market microstructure terminal on live public data from Binance USD-M, Bybit and Hyperliquid: Bookmap-style heatmap, footprint with CVD, DOM ladder, liquidations and venue comparison. No account, no backend." />
+    <meta property="og:title" content="market-terminal" />
+    <meta property="og:description" content="Live order-book heatmap, footprint, DOM and liquidations for Binance, Bybit and Hyperliquid, running entirely in your browser." />
+    <meta property="og:image" content="og.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#02050b" />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <symbol id="i-logo" viewBox="0 0 24 24"><rect x="3" y="13" width="3" height="8" rx="1" fill="currentColor" opacity=".55"/><rect x="8" y="8" width="3" height="13" rx="1" fill="currentColor" opacity=".75"/><rect x="13" y="4" width="3" height="17" rx="1" fill="currentColor"/><rect x="18" y="10" width="3" height="11" rx="1" fill="currentColor" opacity=".65"/></symbol>
+      <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></symbol>
+      <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6.5" y="5" width="4" height="14" rx="1" fill="currentColor"/><rect x="13.5" y="5" width="4" height="14" rx="1" fill="currentColor"/></symbol>
+      <symbol id="i-live" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none"/><path d="M7.8 16.2a6 6 0 0 1 0-8.4M16.2 7.8a6 6 0 0 1 0 8.4M5 19a10 10 0 0 1 0-14M19 5a10 10 0 0 1 0 14"/></symbol>
+      <symbol id="i-replay" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/><path d="M10.5 9v6l4.5-3z" fill="currentColor"/></symbol>
+      <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+      <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="currentColor"/></symbol>
+      <symbol id="i-gauge" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 18a8 8 0 1 1 16 0"/><path d="M12 18l4-6"/><circle cx="12" cy="18" r="1.4" fill="currentColor"/></symbol>
+      <symbol id="i-keyboard" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></symbol>
+      <symbol id="i-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></symbol>
+      <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 2s5 4.5 5 10a5 5 0 0 1-10 0c0-2.5 1.4-4 2.2-4.8.2 1.8 1 2.8 2 3.3C11 7.6 12 2 12 2z" fill="currentColor"/></symbol>
+      <symbol id="i-candles" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 3v4M7 15v6M17 3v6M17 17v4"/><rect x="4.5" y="7" width="5" height="8" rx="1" fill="currentColor"/><rect x="14.5" y="9" width="5" height="8" rx="1"/></symbol>
+      <symbol id="i-ladder" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 5h6M4 9h9M4 13h4M14 13h6M11 17h9M15 21h5"/></symbol>
+      <symbol id="i-table" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 4v16"/></symbol>
+      <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2L4 14h6l-1 8 9-12h-6z" fill="currentColor"/></symbol>
+      <symbol id="i-reset" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="5" rx="1.5"/><rect x="13" y="10" width="8" height="11" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/></symbol>
+      <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 5l7 9H5z" fill="currentColor"/></symbol>
+      <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 19l7-9H5z" fill="currentColor"/></symbol>
+      <symbol id="i-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+      <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
+      <symbol id="i-warn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9.5 17h-19z"/><path d="M12 10v4M12 17h.01"/></symbol>
+      <symbol id="i-layers" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></symbol>
+      <symbol id="i-coin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M9 8h4.5a2 2 0 0 1 0 4H9h5a2 2 0 0 1 0 4H9zM9 8v8M11 6v2M11 16v2"/></symbol>
+      <symbol id="i-github" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a10 10 0 0 0-3.2 19.5c.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.3-3.4-1.3-.5-1.1-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.4 1.1 3 .8.1-.7.3-1.1.6-1.3-2.2-.3-4.6-1.1-4.6-5a3.9 3.9 0 0 1 1-2.7c-.1-.2-.4-1.3.1-2.7 0 0 .8-.3 2.8 1a9.6 9.6 0 0 1 5 0c1.9-1.3 2.8-1 2.8-1 .5 1.4.2 2.5.1 2.7a3.9 3.9 0 0 1 1 2.7c0 3.9-2.4 4.7-4.6 5 .4.3.7.9.7 1.9V21c0 .3.2.6.7.5A10 10 0 0 0 12 2z"/></symbol>
+    </svg>
+
+    <header class="top" role="banner">
+      <a class="brand" href="https://github.com/stanisic-dev/market-terminal" title="Source on GitHub">
+        <svg class="ico logo"><use href="#i-logo" /></svg><span>market-terminal</span>
+      </a>
+      <span class="mode" id="mode" data-mode="live"><svg class="ico"><use href="#i-live" /></svg><span>Live</span></span>
+      <div class="picker" id="symbol-picker"></div>
+      <div class="seg" id="heat-source" role="radiogroup" aria-label="Heatmap and footprint source"></div>
+      <div class="pills" id="venue-pills" aria-label="Venue connections"></div>
+      <div class="grow"></div>
+      <div class="transport" role="group" aria-label="History">
+        <button class="btn icon" id="btn-pause" title="Pause (Space)" aria-label="Pause"><svg class="ico"><use href="#i-pause" /></svg></button>
+        <button class="btn" id="btn-live" title="Back to live (L)"><svg class="ico"><use href="#i-live" /></svg><span>Live</span></button>
+      </div>
+      <button class="btn icon" id="btn-theme" title="Theme (T)" aria-label="Toggle theme"><svg class="ico"><use href="#i-sun" /></svg></button>
+      <button class="btn icon" id="btn-hud" title="Performance HUD (H)" aria-label="Toggle performance HUD" aria-pressed="false"><svg class="ico"><use href="#i-gauge" /></svg></button>
+      <button class="btn icon" id="btn-layout" title="Reset layout (R)" aria-label="Reset layout"><svg class="ico"><use href="#i-reset" /></svg></button>
+      <button class="btn icon" id="btn-help" title="Keyboard shortcuts (?)" aria-label="Keyboard shortcuts"><svg class="ico"><use href="#i-keyboard" /></svg></button>
+    </header>
+
+    <main class="grid" id="grid">
+      <div class="col left">
+        <section class="panel" id="p-heat" aria-label="Order-book heatmap">
+          <div class="ph">
+            <svg class="ico tint-teal"><use href="#i-flame" /></svg><h2>Order-book heatmap</h2>
+            <span class="sub" id="heat-sub"></span>
+            <span class="grow"></span>
+            <span class="readout" id="heat-readout"></span>
+          </div>
+          <div class="pb heat-body">
+            <canvas id="heat-base"></canvas>
+            <canvas id="heat-over"></canvas>
+            <div class="paused-badge" id="paused-badge" hidden><svg class="ico"><use href="#i-pause" /></svg><span>Paused</span></div>
+            <div class="empty" id="heat-empty"><div class="spinner"></div><span>Connecting to public market streams…</span></div>
+          </div>
+          <div class="scrub" id="scrub" aria-label="History buffer">
+            <button class="btn icon sm" id="btn-play" title="Play from here" aria-label="Play history"><svg class="ico"><use href="#i-play" /></svg></button>
+            <div class="track" id="scrub-track" role="slider" tabindex="0" aria-label="Position in the history buffer" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
+              <div class="fill" id="scrub-fill"></div>
+              <div class="handle" id="scrub-handle"></div>
+            </div>
+            <span class="time" id="scrub-time"></span>
+            <div class="seg sm" id="speed" role="radiogroup" aria-label="Playback speed"></div>
+          </div>
+        </section>
+        <div class="split h" data-split="left" role="separator" aria-orientation="horizontal" tabindex="0" aria-label="Resize heatmap and footprint"></div>
+        <section class="panel" id="p-fp" aria-label="Footprint">
+          <div class="ph">
+            <svg class="ico tint-violet"><use href="#i-candles" /></svg><h2>Footprint · CVD · volume profile</h2>
+            <span class="sub" id="fp-sub"></span>
+            <span class="grow"></span>
+            <div class="seg sm" id="fp-tf" role="radiogroup" aria-label="Footprint timeframe"></div>
+          </div>
+          <div class="pb"><canvas id="fp"></canvas></div>
+        </section>
+      </div>
+      <div class="split v" data-split="col" role="separator" aria-orientation="vertical" tabindex="0" aria-label="Resize columns"></div>
+      <div class="col right">
+        <section class="panel" id="p-dom" aria-label="DOM ladder">
+          <div class="ph"><svg class="ico tint-teal"><use href="#i-ladder" /></svg><h2>DOM ladder</h2><span class="sub" id="dom-sub"></span></div>
+          <div class="pb"><canvas id="dom"></canvas></div>
+        </section>
+        <div class="split h" data-split="r1" role="separator" aria-orientation="horizontal" tabindex="0" aria-label="Resize ladder and venues"></div>
+        <section class="panel" id="p-venues" aria-label="Venue comparison">
+          <div class="ph"><svg class="ico tint-violet"><use href="#i-table" /></svg><h2>Venues</h2><span class="sub">spread · mid · funding</span></div>
+          <div class="pb scroll"><table class="venues" id="venues"></table></div>
+        </section>
+        <div class="split h" data-split="r2" role="separator" aria-orientation="horizontal" tabindex="0" aria-label="Resize venues and liquidations"></div>
+        <section class="panel" id="p-liq" aria-label="Liquidations">
+          <div class="ph">
+            <svg class="ico tint-amber"><use href="#i-bolt" /></svg><h2>Liquidations</h2>
+            <span class="grow"></span>
+            <div class="seg sm" id="liq-filter" role="radiogroup" aria-label="Minimum liquidation size"></div>
+          </div>
+          <div class="pb scroll"><ol class="tape" id="liq-tape"></ol><div class="tape-empty" id="liq-empty"><svg class="ico"><use href="#i-bolt" /></svg><span>No liquidations above this size yet. Binance and Bybit publish them; Hyperliquid has no public stream.</span></div></div>
+        </section>
+      </div>
+    </main>
+
+    <aside class="hud" id="hud" hidden aria-label="Performance"></aside>
+    <div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+    <div id="modal-root"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
