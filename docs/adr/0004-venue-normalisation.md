@@ -34,5 +34,5 @@ Live, the engine applies every delta and samples the books once per 100 ms. The 
 
 - The engine, renderers and replay never branch on the venue. Adding a venue is one adapter and its fixtures.
 - Captured real frames (`packages/feeds/test/fixtures`) pin the parsers; the checkers have unit and property tests.
-- Hyperliquid's book is shallower (20 levels a side), and it has no liquidation stream. The UI says so instead of
-  inventing data.
+- Hyperliquid's fast book feed is shallow (five levels a side when I measured it), and Hyperliquid has no public
+  liquidation stream. The UI says so instead of inventing data.
