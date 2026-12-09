@@ -9,21 +9,24 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
-- Dockerfile and compose file serving the static build from nginx with a strict CSP.
-- Release workflow: a `v*` tag builds, tests and publishes a GitHub Release with the built site attached.
-- Hero clip and screenshots in `docs/media`; README, architecture notes and six ADRs.
+- Dockerfile and compose file serving the static build from unprivileged nginx with a strict Content-Security-Policy.
+- README with hero clip and screenshots, live verification notes.
 
 ### Changed
 
-- Venue table hides secondary columns (OI, lag, APR, msg/s, mid Δ) when its panel is narrow.
+- Venue pills shrink to status dots on mid-size screens so the header stays on one row.
+- The footprint subtitle is hidden on phones so the timeframe switch fits.
 
 ## [0.5.0] - 2026-12-09
 
 ### Added
 
 - Playwright end-to-end suite on replay mode: rendering, pause and scrub, theme and layout persistence, help dialog,
-  HUD, liquidation filter, symbol picker, phone layout and the automatic fallback when sockets are blocked.
-- CI workflow: lint, typecheck, coverage, build and e2e on Node 22 and 24; GitHub Pages deploy from `main`.
+  HUD, liquidation filter, symbol picker, phone layout and the automatic fallback to the recording.
+- `?venues=` URL option to connect to a subset of venues.
+- CI workflow (lint, typecheck, coverage, build and e2e on Node 22 and 24, GitHub Pages deploy) and a tag-driven
+  release workflow.
+- Architecture overview, six ADRs, roadmap, contributing guide, security policy, milestones, issue templates.
 
 ### Fixed
 
@@ -46,8 +49,12 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
-- `@market-terminal/render`: column ring buffer, price scales, streaming intensity normaliser, colour LUTs, live
-  footprint and trade-bubble aggregation, heatmap and DOM canvas views.
+- `@market-terminal/render`: column ring buffer, price scales, streaming intensity normaliser (quantile + gamma),
+  colour LUTs, live footprint and trade-bubble aggregation, heatmap and DOM canvas views.
+
+### Fixed
+
+- Hyperliquid `l2Book` is subscribed with `fast: true`; the default feed only updates every few seconds.
 
 ## [0.2.0] - 2026-12-09
 
@@ -55,10 +62,6 @@ All notable changes to this project are documented here. The format follows
 
 - `@market-terminal/feeds`: managed WebSocket with backoff and stale detection; Binance USD-M, Bybit linear and
   Hyperliquid adapters with sequence checks; book coalescer; replay writer, parser and player.
-
-### Fixed
-
-- Hyperliquid `l2Book` is subscribed with `fast: true`; the default feed only updates every few seconds.
 
 ## [0.1.0] - 2026-12-09
 
