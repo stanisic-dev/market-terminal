@@ -809,6 +809,15 @@ kbd {
   text-align: center;
 }
 
+/* mid-size screens: venue pills shrink to status + colour dot (the venue name stays in the tooltip) */
+@media (min-width: 861px) and (max-width: 1400px) {
+  .pill .pl {
+    display: none;
+  }
+  .pill {
+    padding: 0 7px;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
