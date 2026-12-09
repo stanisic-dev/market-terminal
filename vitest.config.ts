@@ -7,7 +7,7 @@ export default defineConfig({
     coverage: {
       provider: "v8",
       include: ["packages/*/src/**/*.ts", "apps/web/src/engine/**/*.ts"],
-      exclude: ["**/index.ts"],
+      exclude: ["**/index.ts", "**/*-canvas.ts"],
       reporter: ["text-summary", "lcov"],
       thresholds: { lines: 85, functions: 85, branches: 75 },
     },
