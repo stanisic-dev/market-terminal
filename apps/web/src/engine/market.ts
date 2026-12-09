@@ -1,5 +1,13 @@
 import { L2Book, type Level } from "@market-terminal/book";
-import { VENUES, funding8h, type ConnectionState, type FeedEvent, type Instrument, type TickerEvent, type Venue } from "@market-terminal/feeds";
+import {
+  VENUES,
+  funding8h,
+  type ConnectionState,
+  type FeedEvent,
+  type Instrument,
+  type TickerEvent,
+  type Venue,
+} from "@market-terminal/feeds";
 import type { HeatSource, LiqRow, Tick, TradeRow, VenueSummary, WorkerStats } from "./protocol.js";
 
 interface VenueState {
@@ -59,7 +67,19 @@ export class MarketEngine {
   }
 
   private static fresh(): VenueState {
-    return { book: new L2Book(), ticker: {}, state: "connecting", detail: "", last: Number.NaN, msgs: 0, lagSum: 0, lagN: 0, gaps: 0, rate: 0, lag: Number.NaN };
+    return {
+      book: new L2Book(),
+      ticker: {},
+      state: "connecting",
+      detail: "",
+      last: Number.NaN,
+      msgs: 0,
+      lagSum: 0,
+      lagN: 0,
+      gaps: 0,
+      rate: 0,
+      lag: Number.NaN,
+    };
   }
 
   reset(instrument = this.instrument): void {
@@ -162,26 +182,32 @@ export class MarketEngine {
     const hi = mid + this.domRows * rs;
     const bids = new Map<number, number>();
     const asks = new Map<number, number>();
+    let topBid = -Infinity;
+    let topAsk = Infinity;
     for (const b of books) {
       b.bids.forEach((p, q) => {
         if (p >= lo && (books.length === 1 || p < minAsk)) {
           const k = Math.floor(p / rs + 1e-9);
           bids.set(k, (bids.get(k) ?? 0) + q);
+          if (p > topBid) topBid = p;
         }
       });
       b.asks.forEach((p, q) => {
         if (p <= hi && (books.length === 1 || p > maxBid)) {
           const k = Math.floor(p / rs + 1e-9);
           asks.set(k, (asks.get(k) ?? 0) + q);
+          if (p < topAsk) topAsk = p;
         }
       });
     }
     const toLevels = (m: Map<number, number>, desc: boolean): Level[] =>
-      [...m].sort((a, b) => (desc ? b[0] - a[0] : a[0] - b[0])).map(([k, q]) => [Number((k * rs).toFixed(10)), q] as Level);
+      [...m]
+        .sort((a, b) => (desc ? b[0] - a[0] : a[0] - b[0]))
+        .map(([k, q]) => [Number((k * rs).toFixed(10)), q] as Level);
     // Keep the exact best prices on top so the ladder knows where the spread is.
     const out = { bids: toLevels(bids, true), asks: toLevels(asks, false) };
-    if (out.bids[0] && Number.isFinite(maxBid)) out.bids[0] = [maxBid, out.bids[0][1]];
-    if (out.asks[0] && Number.isFinite(minAsk)) out.asks[0] = [minAsk, out.asks[0][1]];
+    if (out.bids[0]) out.bids[0] = [topBid, out.bids[0][1]];
+    if (out.asks[0]) out.asks[0] = [topAsk, out.asks[0][1]];
     return out;
   }
 
@@ -220,7 +246,11 @@ export class MarketEngine {
    * liquidations since the last tick, and per-venue summaries. Returns null until the source has
    * a valid book.
    */
-  sample(time: number, now: number, wire: { messages: number; bytes: number } = { messages: 0, bytes: 0 }): Omit<Tick, "mode"> | null {
+  sample(
+    time: number,
+    now: number,
+    wire: { messages: number; bytes: number } = { messages: 0, bytes: 0 },
+  ): Omit<Tick, "mode"> | null {
     const mid = this.anchorMid();
     if (!Number.isFinite(mid)) return null;
     const origin = this.updateOrigin(mid);
