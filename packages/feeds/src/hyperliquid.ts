@@ -81,7 +81,8 @@ export class HyperliquidAdapter extends VenueAdapter {
       this.messages++;
       this.bytes += JSON.stringify(m.data ?? "").length;
     });
-    sock.subscribe<L2Book>({ type: "l2Book", coin }, (data) => {
+    // `fast: true` pushes roughly every 0.5 s; the default l2Book feed updates only every few seconds.
+    sock.subscribe<L2Book>({ type: "l2Book", coin, fast: true }, (data) => {
       const b = parseHlBook(data);
       if (this.sync.onSnapshot(b.time, b.bids, b.asks) === "applied") {
         this.emit({ type: "book", venue: "hyperliquid", symbol: coin, ts: b.time, kind: "snapshot", bids: b.bids, asks: b.asks });
