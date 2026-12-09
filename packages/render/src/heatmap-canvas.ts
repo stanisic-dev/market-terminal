@@ -3,7 +3,16 @@
 import { type Bubble, bubbleRadius } from "./footprint.js";
 import { HEAT_DARK, HEAT_LIGHT, buildLut } from "./palette.js";
 import type { ColumnRing } from "./ring.js";
-import { Normaliser, type PriceView, follow, niceStep, priceOfY, yOfPrice, zoomPrice } from "./scale.js";
+import {
+  Normaliser,
+  type PriceView,
+  fitColumnWidth,
+  follow,
+  niceStep,
+  priceOfY,
+  yOfPrice,
+  zoomPrice,
+} from "./scale.js";
 
 export interface HeatmapTheme {
   mode: "dark" | "light";
@@ -92,6 +101,12 @@ export class HeatmapView {
   private paintedView: PriceView | null = null;
   private paintedEnd = -1;
   private slots = 0;
+  /** Column width actually drawn this frame (CSS px): wider than `colWidth` while history is short. */
+  private ecw = 2;
+  /** First column that had any book in it (-1 = none yet); empty start-up columns are not stretched. */
+  private firstInk = -1;
+  /** Oldest column drawn when stretching. */
+  private fitFirst = 0;
   private w = 0;
   private h = 0;
   private dpr = 1;
@@ -150,6 +165,7 @@ export class HeatmapView {
     this.o.rowSize = rowSize;
     this.o.decimals = decimals;
     this.norm.reset();
+    this.firstInk = -1;
     this.followPrice = true;
     this.needInit = true;
     this.dirtyAll = true;
@@ -163,6 +179,11 @@ export class HeatmapView {
 
   get columnWidth(): number {
     return this.o.colWidth;
+  }
+
+  /** Column width used for the last frame, CSS px (stretched while the history is short). */
+  get drawnColumnWidth(): number {
+    return this.ecw;
   }
 
   /** Seconds of history visible at the current width and zoom. */
@@ -191,6 +212,9 @@ export class HeatmapView {
     if (!c) return;
     this.norm.update(c.bids);
     this.norm.update(c.asks);
+    if (this.firstInk < 0 || seq < this.firstInk) {
+      if (c.bids.some((x) => x > 0) || c.asks.some((x) => x > 0)) this.firstInk = seq;
+    }
   }
 
   /**
@@ -218,6 +242,13 @@ export class HeatmapView {
       this.drawOverlay(-1, bubbles, minBubbleUsd);
       return;
     }
+    if (this.firstInk > this.ring.head) this.firstInk = -1; // the ring was cleared
+    const first = Math.max(this.ring.tail, this.firstInk, end - this.slots + 1);
+    this.fitFirst = first;
+    this.ecw =
+      this.firstInk < 0 || first > end
+        ? this.o.colWidth
+        : fitColumnWidth(end - first + 1, this.w - AXIS_W, this.o.colWidth);
     this.paintHeat(end);
     this.composite(end);
     this.drawOverlay(end, bubbles, minBubbleUsd);
@@ -283,10 +314,27 @@ export class HeatmapView {
     ctx.fillStyle = this.o.theme.background;
     ctx.fillRect(0, 0, this.baseCanvas.width, this.baseCanvas.height);
     if (end < 0) return;
-    // ring position just after the end column; everything left of it in the ring is newer-to-older
-    const p = ((end % this.slots) + 1) * cw;
     const H = this.off.height;
     const right = plotW;
+    if (this.ecw > this.o.colWidth) {
+      // short history: stretch the n valid columns over the whole plot (n < slots, so at most
+      // two ring segments: [first, wrap) then [0, end])
+      const first = this.fitFirst;
+      const n = end - first + 1;
+      const k = right / (n * cw);
+      const s0 = first % this.slots;
+      const s1 = (end % this.slots) + 1;
+      if (s0 < s1) {
+        ctx.drawImage(this.off as CanvasImageSource, s0 * cw, 0, (s1 - s0) * cw, H, 0, 0, right, H);
+      } else {
+        const w1 = (this.slots - s0) * cw;
+        ctx.drawImage(this.off as CanvasImageSource, s0 * cw, 0, w1, H, 0, 0, w1 * k, H);
+        ctx.drawImage(this.off as CanvasImageSource, 0, 0, s1 * cw, H, w1 * k, 0, right - w1 * k, H);
+      }
+      return;
+    }
+    // ring position just after the end column; everything left of it in the ring is newer-to-older
+    const p = ((end % this.slots) + 1) * cw;
     // [0, p) of the ring ends at the right edge
     const a = Math.min(p, right);
     ctx.drawImage(this.off as CanvasImageSource, p - a, 0, a, H, right - a, 0, a, H);
@@ -299,7 +347,7 @@ export class HeatmapView {
   }
 
   private xOfSeq(seq: number, end: number): number {
-    return this.w - AXIS_W - (end - seq + 0.5) * this.o.colWidth;
+    return this.w - AXIS_W - (end - seq + 0.5) * this.ecw;
   }
 
   private drawOverlay(end: number, bubbles: readonly Bubble[], minBubbleUsd: number): void {
@@ -326,7 +374,7 @@ export class HeatmapView {
       ctx.fillText(p.toFixed(this.o.decimals), plotW + 8, y);
     }
     if (end < 0) return;
-    const first = Math.max(this.ring.tail, end - Math.ceil(plotW / this.o.colWidth));
+    const first = Math.max(this.ring.tail, end - Math.ceil(plotW / this.ecw));
     // best bid / ask as stepped lines, last price as a thicker line
     const line = (pick: (s: number) => number, color: string, width: number) => {
       ctx.strokeStyle = color;
@@ -356,7 +404,7 @@ export class HeatmapView {
     line((s) => col(s)?.last ?? Number.NaN, th.last, 1.6);
     // trade bubbles
     const endT = this.ring.time(end);
-    const msPerPx = this.o.columnMs / this.o.colWidth;
+    const msPerPx = this.o.columnMs / this.ecw;
     const tMin = endT - plotW * msPerPx;
     for (const b of bubbles) {
       if (b.time < tMin || b.time > endT || b.notional < minBubbleUsd) continue;
@@ -400,7 +448,7 @@ export class HeatmapView {
       ctx.fillStyle = th.background;
       ctx.fillText(price.toFixed(this.o.decimals), plotW + 8, p.y);
       if (this.o.onHover) {
-        const seq = end - Math.round((plotW - p.x) / this.o.colWidth);
+        const seq = end - Math.round((plotW - p.x) / this.ecw);
         const c = col(seq);
         const r = c ? Math.floor((price - c.origin) / this.o.rowSize) : -1;
         const size = c && r >= 0 && r < this.ring.rows ? c.bids[r]! + c.asks[r]! : 0;

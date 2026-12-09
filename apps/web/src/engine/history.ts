@@ -56,3 +56,20 @@ export class HistoryCursor {
     if (this.pos >= head) this.goLive();
   }
 }
+
+/**
+ * The scrub track spans the history recorded so far, oldest column on the left and the newest on
+ * the right, like a video timeline. (Spanning the whole buffer capacity left a sliver of a few
+ * pixels to aim at in the first minutes.) Returns the handle position 0…1 for column `end`.
+ */
+export function scrubFraction(end: number, head: number, tail: number): number {
+  if (head < 0 || head <= tail) return 1;
+  return Math.min(1, Math.max(0, (end - tail) / (head - tail)));
+}
+
+/** Column under fraction `k` (0…1) of the scrub track. */
+export function seqAtFraction(k: number, head: number, tail: number): number {
+  if (head < 0) return head;
+  const f = Math.min(1, Math.max(0, k));
+  return tail + Math.round(f * Math.max(0, head - tail));
+}

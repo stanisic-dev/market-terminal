@@ -1,7 +1,7 @@
 {
   "name": "market-terminal",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "A browser-only market microstructure terminal on live public data: Bookmap-style heatmap, footprint, CVD, DOM, liquidations and venue comparison for Binance, Bybit and Hyperliquid.",
   "type": "module",
   "workspaces": [

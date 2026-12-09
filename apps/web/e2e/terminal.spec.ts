@@ -25,6 +25,21 @@ test("replay renders every panel within a few seconds", async ({ page }) => {
   await expect(page.locator("#venue-pills")).toContainText("Hyperliquid");
 });
 
+test("a short history is stretched over the whole heatmap width", async ({ page }) => {
+  await openReplay(page, "", 30);
+  // ink in the leftmost fifth of the plot: empty there means the history sits on the right only
+  const leftInk = await page.evaluate(() => {
+    const c = document.getElementById("heat-base") as HTMLCanvasElement;
+    const ctx = c.getContext("2d")!;
+    const w = Math.floor(c.width / 5);
+    const d = ctx.getImageData(0, 0, w, c.height).data;
+    let n = 0;
+    for (let i = 4; i < d.length; i += 16) if (d[i] !== d[0] || d[i + 1] !== d[1] || d[i + 2] !== d[2]) n++;
+    return n;
+  });
+  expect(leftInk).toBeGreaterThan(100);
+});
+
 test("pause freezes the heatmap, scrubbing moves back and Live returns to the head", async ({ page }) => {
   await openReplay(page, "", 60);
   await page.keyboard.press("Space");
@@ -40,6 +55,18 @@ test("pause freezes the heatmap, scrubbing moves back and Live returns to the he
   const live = await state(page);
   expect(live.live).toBe(true);
   expect(live.end).toBe(live.head);
+});
+
+test("clicking the scrub track seeks within the recorded history", async ({ page }) => {
+  await openReplay(page, "", 60);
+  await page.keyboard.press("Space");
+  const before = await state(page);
+  const box = (await page.locator("#scrub-track").boundingBox())!;
+  await page.mouse.click(box.x + box.width * 0.25, box.y + box.height / 2);
+  const s = await state(page);
+  expect(s.live).toBe(false);
+  expect(s.end).toBeGreaterThan(before.head * 0.1);
+  expect(s.end).toBeLessThan(before.head * 0.5);
 });
 
 test("theme toggle persists across reloads", async ({ page }) => {

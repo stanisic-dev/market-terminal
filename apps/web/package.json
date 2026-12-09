@@ -1,6 +1,6 @@
 {
   "name": "@market-terminal/web",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -9,9 +9,9 @@
     "preview": "vite preview --port 4173 --strictPort"
   },
   "dependencies": {
-    "@market-terminal/book": "1.0.0",
-    "@market-terminal/feeds": "1.0.0",
-    "@market-terminal/render": "1.0.0",
+    "@market-terminal/book": "1.1.0",
+    "@market-terminal/feeds": "1.1.0",
+    "@market-terminal/render": "1.1.0",
     "hyperliquid-read": "0.1.0",
     "orderflow-footprint": "0.1.0"
   },

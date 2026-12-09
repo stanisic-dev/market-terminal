@@ -1,6 +1,6 @@
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { HistoryCursor } from "./history.js";
+import { HistoryCursor, scrubFraction, seqAtFraction } from "./history.js";
 
 describe("HistoryCursor", () => {
   it("follows the head while live", () => {
@@ -52,5 +52,28 @@ describe("HistoryCursor", () => {
         },
       ),
     );
+  });
+});
+
+describe("scrub track mapping", () => {
+  it("spans the recorded history, not the buffer capacity", () => {
+    expect(scrubFraction(100, 100, 0)).toBe(1);
+    expect(scrubFraction(0, 100, 0)).toBe(0);
+    expect(scrubFraction(20, 100, 0)).toBeCloseTo(0.2);
+    expect(scrubFraction(5000, 9000, 1000)).toBeCloseTo(0.5);
+    expect(scrubFraction(-1, -1, 0)).toBe(1); // nothing recorded yet
+    expect(seqAtFraction(0.2, 100, 0)).toBe(20);
+    expect(seqAtFraction(1.5, 100, 0)).toBe(100);
+    expect(seqAtFraction(-1, 9000, 1000)).toBe(1000);
+  });
+
+  it("round-trips a column through the track", () => {
+    for (const [head, tail] of [
+      [80, 0],
+      [17999, 0],
+      [30000, 12001],
+    ] as const)
+      for (let seq = tail; seq <= head; seq += Math.max(1, Math.floor((head - tail) / 13)))
+        expect(seqAtFraction(scrubFraction(seq, head, tail), head, tail)).toBe(seq);
   });
 });

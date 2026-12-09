@@ -86,3 +86,69 @@ describe("BubbleAggregator", () => {
     expect(compactUsd(950)).toBe("950");
   });
 });
+
+describe("LiveFootprint.backfill", () => {
+  const hist = (from: number, to: number, step: number) =>
+    Array.from({ length: Math.floor((to - from) / step) }, (_, i) =>
+      tr(from + i * step, 100 + (i % 5), 1, i % 2 === 0),
+    );
+
+  it("seeds the candles before any live trade and skips live duplicates", () => {
+    const f = new LiveFootprint(60_000, 1);
+    const h = hist(0, 600_000, 1000);
+    expect(f.backfill([...h].reverse())).toBe(10);
+    expect(f.candles()).toEqual(buildFootprint(h, { timeframe: 60_000, rowSize: 1 }));
+    f.push(h.at(-1)!); // the same trade again from the WebSocket
+    expect(f.late).toBe(1);
+    f.push(tr(600_500, 101));
+    expect(f.candles()).toHaveLength(11);
+  });
+
+  it("only adds whole buckets before the first live one, so nothing is counted twice", () => {
+    const f = new LiveFootprint(60_000, 1);
+    f.push(tr(330_000, 100, 2)); // live starts mid-bucket 5
+    f.push(tr(400_000, 101, 2));
+    const before = f.candles();
+    const h = hist(0, 400_000, 1000); // overlaps the live buckets
+    expect(f.backfill(h)).toBe(5);
+    const c = f.candles();
+    expect(c).toHaveLength(7);
+    expect(c.slice(0, 5)).toEqual(
+      buildFootprint(
+        h.filter((t) => t.time < 300_000),
+        { timeframe: 60_000, rowSize: 1 },
+      ),
+    );
+    expect(c.slice(5)).toEqual(before);
+  });
+
+  it("keeps at most maxCandles, dropping the oldest", () => {
+    const f = new LiveFootprint(60_000, 1, 4);
+    f.push(tr(600_000, 100));
+    f.backfill(hist(0, 600_000, 1000));
+    const c = f.candles();
+    expect(c).toHaveLength(5); // 4 closed + the live one
+    expect(c[0]!.openTime).toBe(360_000);
+    expect(f.backfill([])).toBe(0);
+    expect(f.backfill([tr(700_000, 1)])).toBe(0);
+  });
+
+  it("rebuilds cleanly when older batches arrive later, even across a batch boundary mid-candle", () => {
+    const h = hist(0, 900_000, 700); // batch boundaries below are not on a candle edge
+    const live = new LiveFootprint(300_000, 1);
+    live.push(tr(905_000, 100, 3)); // live starts in bucket 3 (900 000)
+    live.backfill(h.filter((t) => t.time >= 610_000));
+    live.backfill(h.filter((t) => t.time >= 250_000 && t.time < 610_000));
+    live.backfill(h.filter((t) => t.time < 250_000));
+    const want = [
+      ...buildFootprint(h, { timeframe: 300_000, rowSize: 1 }),
+      ...buildFootprint([tr(905_000, 100, 3)], { timeframe: 300_000, rowSize: 1 }),
+    ];
+    expect(live.candles()).toEqual(want);
+
+    const seeded = new LiveFootprint(300_000, 1); // no live trade yet
+    seeded.backfill(h.filter((t) => t.time >= 610_000));
+    seeded.backfill(h.filter((t) => t.time < 610_000));
+    expect(seeded.candles()).toEqual(buildFootprint(h, { timeframe: 300_000, rowSize: 1 }));
+  });
+});

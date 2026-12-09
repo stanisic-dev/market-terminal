@@ -13,7 +13,8 @@ import {
 } from "@market-terminal/render";
 import { DARK, FootprintChart, LIGHT, type Theme } from "orderflow-footprint";
 import * as fmt from "./engine/format.js";
-import { HistoryCursor } from "./engine/history.js";
+import { fetchHistory, type BackfillResult, type HistTrade } from "./engine/backfill.js";
+import { HistoryCursor, scrubFraction, seqAtFraction } from "./engine/history.js";
 import type { FromWorker, HeatSource, Mode, Tick, ToWorker, VenueSummary } from "./engine/protocol.js";
 import {
   loadLayout,
@@ -131,6 +132,7 @@ function start(m: Mode): void {
   mode = m;
   if (m === "replay") inst = instrument("BTC");
   resetData();
+  loadHistory();
   send({
     type: "start",
     mode: m,
@@ -140,6 +142,59 @@ function start(m: Mode): void {
     speed: settings.speed,
     ...(url.venues ? { venues: url.venues } : {}),
   });
+  renderChrome();
+}
+
+// ---------- footprint history ----------
+// On open (live mode) the browser fetches the last ~30 min of trades over REST so the footprint
+// starts full. Binance first; Bybit or Hyperliquid recent trades when Binance is blocked.
+let hist: { key: string; venue: BackfillResult["venue"]; trades: HistTrade[]; from: number; until: number } | null =
+  null;
+let histNote = "";
+let histAbort: AbortController | null = null;
+const histKey = () => `${inst.id}:${settings.heat}`;
+
+function loadHistory(): void {
+  histAbort?.abort();
+  histAbort = null;
+  hist = null;
+  histNote = "";
+  if (mode !== "live") return;
+  const key = histKey();
+  const ac = new AbortController();
+  histAbort = ac;
+  histNote = "loading history…";
+  const source = url.venues?.length === 1 ? url.venues[0]! : settings.heat;
+  const onChunk = (c: BackfillResult) => {
+    if (ac.signal.aborted || key !== histKey() || mode !== "live") return;
+    hist ??= { key, venue: c.venue, trades: [], from: c.from, until: c.until };
+    hist.trades.push(...c.trades);
+    hist.from = Math.min(hist.from, c.from);
+    footprint.backfill(c.trades);
+    noteHistory();
+  };
+  fetchHistory(inst, source, { signal: ac.signal, onChunk })
+    .then(() => undefined)
+    .catch(() => {
+      if (ac.signal.aborted) return;
+      histNote = "live only";
+      renderChrome();
+    });
+}
+
+/** After a footprint reset (timeframe change) put the history fetched so far back in. */
+function applyHistory(): void {
+  if (!hist || hist.key !== histKey()) return;
+  footprint.backfill(hist.trades);
+  noteHistory();
+}
+
+function noteHistory(): void {
+  if (!hist) return;
+  const min = Math.round((hist.until - hist.from) / 60_000);
+  const own = settings.heat === "all" || settings.heat === hist.venue;
+  histNote = `${own ? "" : `${VENUE_LABEL[hist.venue]} `}history ${min >= 1 ? `${min} min` : "< 1 min"}`;
+  fpDirty = true;
   renderChrome();
 }
 
@@ -244,6 +299,7 @@ function setHeat(v: HeatSource): void {
   send({ type: "heat", heat: v });
   footprint.reset(fpRow(), settings.fpTf);
   fp.setData([], fpRow());
+  loadHistory();
   domDirty = true;
   renderChrome();
 }
@@ -261,6 +317,7 @@ segmented<number>(
     persist();
     footprint.reset(fpRow(), v);
     fp.setData([], fpRow());
+    applyHistory();
     renderChrome();
   },
 );
@@ -310,7 +367,8 @@ function renderChrome(): void {
     inst.id,
   );
   $("heat-sub").textContent = `${VENUE_LABEL[settings.heat]} · $${+inst.rowSize.toFixed(6)} rows`;
-  $("fp-sub").textContent = `${VENUE_LABEL[settings.heat]} trades · $${+fpRow().toFixed(6)} rows`;
+  $("fp-sub").textContent =
+    `${VENUE_LABEL[settings.heat]} trades · $${+fpRow().toFixed(6)} rows${histNote && mode === "live" ? ` · ${histNote}` : ""}`;
   $("dom-sub").textContent = settings.heat === "all" ? "composite of all venues" : VENUE_LABEL[settings.heat]!;
   $("btn-hud").setAttribute("aria-pressed", String(settings.hud));
   hud.show(settings.hud);
@@ -327,10 +385,8 @@ function renderTransport(): void {
   pause.innerHTML = icon(live || cursor.playing ? "pause" : "play");
   pause.setAttribute("aria-label", live || cursor.playing ? "Pause" : "Resume playback");
   $("btn-play").innerHTML = icon(cursor.playing ? "pause" : "play");
-  const span = Math.max(1, ring.capacity);
-  const filled = ring.length / span;
-  const pos = head < 0 ? 1 : (end - tail + 1) / span;
-  ($("scrub-fill") as HTMLElement).style.width = `${(filled * 100).toFixed(2)}%`;
+  const pos = scrubFraction(end, head, tail);
+  ($("scrub-fill") as HTMLElement).style.width = `${(pos * 100).toFixed(2)}%`;
   ($("scrub-handle") as HTMLElement).style.left = `${(pos * 100).toFixed(2)}%`;
   const track = $("scrub-track");
   track.setAttribute("aria-valuenow", String(Math.round(pos * 100)));
@@ -344,7 +400,7 @@ function renderTransport(): void {
   const seekAt = (clientX: number) => {
     const r = track.getBoundingClientRect();
     const k = Math.min(1, Math.max(0, (clientX - r.left) / r.width));
-    const seq = ring.tail + Math.round(k * ring.capacity) - 1;
+    const seq = seqAtFraction(k, ring.head, ring.tail);
     if (seq >= ring.head) cursor.goLive();
     else cursor.seek(seq, ring.head, ring.tail);
   };
@@ -575,6 +631,11 @@ if (url.mode === "auto") {
   },
   get candles() {
     return footprint.candles().length;
+  },
+  get history() {
+    return hist
+      ? { venue: hist.venue, trades: hist.trades.length, from: hist.from, until: hist.until }
+      : { note: histNote };
   },
   get bubbles() {
     return bubbles.length;

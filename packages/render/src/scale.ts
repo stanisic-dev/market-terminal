@@ -79,3 +79,15 @@ export function niceStep(range: number, target = 8): number {
   for (const m of [1, 2, 2.5, 5, 10]) if (raw <= m * p) return m * p;
   return 10 * p;
 }
+
+/**
+ * Column width that makes the heatmap use the whole plot while the history is still short.
+ * With `columns` columns of `colWidth` px filling less than `plotW`, they are stretched to fit;
+ * at least `minColumns` are assumed so the first second does not paint one giant stripe. Once
+ * the history is wide enough the configured width is returned unchanged.
+ */
+export function fitColumnWidth(columns: number, plotW: number, colWidth: number, minColumns = 8): number {
+  if (!(plotW > 0) || !(colWidth > 0)) return colWidth;
+  if (columns * colWidth >= plotW) return colWidth;
+  return plotW / Math.max(columns, minColumns, 1);
+}

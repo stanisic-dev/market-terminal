@@ -9,6 +9,13 @@ export class LiveFootprint {
   private closed: FootprintCandle[] = [];
   private open: Trade[] = []; // trades of the last two buckets, unsorted
   private openStart = -Infinity; // start of the older of the two live buckets
+  /** Trades fetched over REST (sorted), kept so later, older batches rebuild their candles cleanly. */
+  private hist: Trade[] = [];
+  /** Newest backfilled trade time; live trades at or before it are duplicates. */
+  private histEnd = -Infinity;
+  /** Start of the bucket of the first live trade (Infinity until one arrives). */
+  private liveStart = Infinity;
+  private seeding = false;
   late = 0;
 
   constructor(
@@ -18,11 +25,16 @@ export class LiveFootprint {
   ) {}
 
   push(t: Trade): void {
+    if (t.time <= this.histEnd) {
+      this.late++;
+      return;
+    }
     const start = Math.floor(t.time / this.timeframe) * this.timeframe;
     if (start < this.openStart) {
       this.late++;
       return;
     }
+    if (!this.seeding && start < this.liveStart) this.liveStart = start;
     if (start >= this.openStart + 2 * this.timeframe) {
       // a new bucket: the oldest live bucket becomes final
       const keepFrom = start - this.timeframe;
@@ -30,7 +42,7 @@ export class LiveFootprint {
       if (done.length) this.closed.push(...this.build(done));
       this.open = this.open.filter((x) => x.time >= keepFrom);
       this.openStart = Number.isFinite(this.openStart) ? keepFrom : start;
-      if (this.closed.length > this.maxCandles) this.closed.splice(0, this.closed.length - this.maxCandles);
+      this.trim();
     }
     this.open.push(t);
   }
@@ -38,6 +50,41 @@ export class LiveFootprint {
   private build(trades: Trade[]): FootprintCandle[] {
     const sorted = trades.slice().sort((a, b) => a.time - b.time);
     return buildFootprint(sorted, { timeframe: this.timeframe, rowSize: this.rowSize });
+  }
+
+  private trim(): void {
+    if (this.closed.length > this.maxCandles) this.closed.splice(0, this.closed.length - this.maxCandles);
+  }
+
+  /**
+   * Adds trades fetched over REST (any order, batches may arrive newest first). Before the first
+   * live trade they seed the candles, and live trades at or before the newest backfilled one are
+   * then skipped. Once live trades exist, the history is rebuilt only for buckets before the first
+   * live bucket, so no trade is counted twice and a batch boundary never leaves a half candle.
+   * Returns the number of candles added.
+   */
+  backfill(trades: readonly Trade[]): number {
+    if (!trades.length) return 0;
+    const before = this.candles().length;
+    this.hist = this.hist.concat(trades).sort((a, b) => a.time - b.time);
+    if (this.liveStart === Infinity) {
+      this.closed = [];
+      this.open = [];
+      this.openStart = -Infinity;
+      this.histEnd = -Infinity;
+      this.seeding = true;
+      for (const t of this.hist) this.push(t);
+      this.seeding = false;
+      this.histEnd = this.hist[this.hist.length - 1]!.time;
+    } else {
+      const cut = this.liveStart;
+      const older = this.hist.filter((t) => t.time < cut);
+      this.closed = [...this.build(older), ...this.closed.filter((c) => c.openTime >= cut)];
+      this.open = this.open.filter((t) => t.time >= cut);
+      if (this.openStart < cut) this.openStart = cut;
+      this.trim();
+    }
+    return this.candles().length - before;
   }
 
   candles(): FootprintCandle[] {
@@ -52,6 +99,9 @@ export class LiveFootprint {
     this.closed = [];
     this.open = [];
     this.openStart = -Infinity;
+    this.hist = [];
+    this.histEnd = -Infinity;
+    this.liveStart = Infinity;
     this.late = 0;
     this.rowSize = rowSize;
     this.timeframe = timeframe;

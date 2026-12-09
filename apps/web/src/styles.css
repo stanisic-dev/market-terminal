@@ -377,13 +377,15 @@ button {
 }
 .ph {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: 6px 8px;
   padding: 7px 10px;
   border-bottom: 1px solid var(--line);
   min-height: 38px;
 }
 .ph h2 {
+  flex: 0 0 auto;
   margin: 0;
   font-size: 13px;
   font-weight: 700;
@@ -392,6 +394,8 @@ button {
   text-overflow: ellipsis;
 }
 .ph .sub {
+  flex: 0 1 auto;
+  min-width: 0;
   color: var(--muted);
   font-size: 12px;
   white-space: nowrap;

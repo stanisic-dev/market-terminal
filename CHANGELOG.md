@@ -5,6 +5,27 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-09
+
+### Added
+
+- Footprint history on open: in live mode the browser fetches the last 30 minutes of trades over REST (Binance
+  USD-M `aggTrades`, in batches of at most 40 requests a minute so a visitor stays far below the IP limit), and
+  falls back to Bybit or Hyperliquid recent trades when Binance is blocked. The subtitle shows how much history is
+  loaded. Live trades are never counted twice, and older batches rebuild their candles so a batch boundary never
+  leaves a half candle.
+
+### Changed
+
+- While the history is still short, the heatmap stretches it over the whole width instead of leaving the left part
+  empty; empty start-up columns (before the first book arrives) are skipped.
+- The scrub track spans the history recorded so far, like a video timeline. It used to span the whole buffer
+  capacity, so in the first minutes there was only a sliver to click and most clicks jumped back to live.
+- Panel headers wrap their controls to a second row instead of cutting the title (Liquidations at 1024 px, the
+  footprint title on narrow phones).
+- The Docker image's Content-Security-Policy allows the Bybit and Hyperliquid REST hosts used by the history
+  fallback.
+
 ## [1.0.0] - 2026-12-09
 
 ### Added
@@ -71,7 +92,8 @@ All notable changes to this project are documented here. The format follows
 - `@market-terminal/book`: sorted L2 book, Binance/Bybit/snapshot sequence checkers, CRC-32 book checksum, property tests.
 - Vendored `orderflow-footprint` and `hyperliquid-read`.
 
-[Unreleased]: https://github.com/stanisic-dev/market-terminal/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/stanisic-dev/market-terminal/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/stanisic-dev/market-terminal/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/stanisic-dev/market-terminal/compare/v0.5.0...v1.0.0
 [0.5.0]: https://github.com/stanisic-dev/market-terminal/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/stanisic-dev/market-terminal/compare/v0.3.0...v0.4.0

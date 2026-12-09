@@ -48,6 +48,8 @@ Heatmap and footprint can follow one venue or **all venues combined**. Symbols: 
 `+` `−` price zoom · `[` `]` time zoom · `C` re-centre · `T` theme · `H` HUD · `R` reset layout · `?` help.
 Panels are resizable by dragging (or arrow keys on) the splitters; layout, theme and choices are kept in
 `localStorage`. Pausing never stops the feed: history keeps filling while you scrub back.
+In live mode the footprint opens with the last 30 minutes of trades, fetched by your browser from Binance's public
+REST API (Bybit or Hyperliquid recent trades if Binance is blocked where you are).
 
 URL switches: `?mode=live|replay|auto` (default auto), `?fallback=<ms>` (how long auto waits for live data, default
 8000), `?speed=1|4|16` (replay speed), `?venues=binance,bybit` (connect to a subset).

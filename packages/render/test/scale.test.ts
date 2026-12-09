@@ -5,6 +5,7 @@ import {
   HEAT_LIGHT,
   Normaliser,
   buildLut,
+  fitColumnWidth,
   follow,
   niceStep,
   priceOfY,
@@ -87,5 +88,30 @@ describe("palette", () => {
         ])[128]!,
       ),
     ).toEqual([0, 0, 0, 255]);
+  });
+});
+
+describe("fitColumnWidth", () => {
+  it("stretches a short history over the whole plot and leaves a long one alone", () => {
+    expect(fitColumnWidth(100, 1000, 2)).toBe(10);
+    expect(fitColumnWidth(500, 1000, 2)).toBe(2);
+    expect(fitColumnWidth(5000, 1000, 2)).toBe(2);
+    expect(fitColumnWidth(1, 1000, 2)).toBe(125); // never one giant stripe
+    expect(fitColumnWidth(0, 0, 2)).toBe(2);
+  });
+
+  it("always fills at least the plot once there are minColumns columns", () => {
+    fc.assert(
+      fc.property(
+        fc.integer({ min: 8, max: 5000 }),
+        fc.integer({ min: 50, max: 4000 }),
+        fc.integer({ min: 1, max: 8 }),
+        (n, w, cw) => {
+          const k = fitColumnWidth(n, w, cw);
+          expect(k).toBeGreaterThanOrEqual(cw);
+          expect(n * k).toBeGreaterThanOrEqual(w - 1e-6);
+        },
+      ),
+    );
   });
 });
