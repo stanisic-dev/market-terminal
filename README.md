@@ -1,9 +1,25 @@
+<!-- market-terminal · README styled per stanisic-dev README-STYLE.md -->
+<p align="center">
+  <a href="https://stanisic-dev.github.io/market-terminal/">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="docs/media/banner-dark.png">
+      <source media="(prefers-color-scheme: light)" srcset="docs/media/banner-light.png">
+      <img alt="market-terminal — Live market microstructure terminal" src="docs/media/banner-dark.png" width="100%">
+    </picture>
+  </a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/stanisic-dev/market-terminal/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/stanisic-dev/market-terminal/actions/workflows/ci.yml/badge.svg"></a>
+  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-2ea44f?style=flat-square"></a>
+  <a href="https://github.com/stanisic-dev/market-terminal/releases"><img alt="Release" src="https://img.shields.io/github/v/release/stanisic-dev/market-terminal?style=flat-square&color=ff8a3d"></a>
+  <a href="https://github.com/stanisic-dev/market-terminal"><img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-strict-3178c6?style=flat-square&logo=typescript&logoColor=white"></a>
+  <a href="https://stanisic-dev.github.io/market-terminal/"><img alt="Live demo" src="https://img.shields.io/badge/demo-live-ff5a1f?style=flat-square&logo=googlechrome&logoColor=white"></a>
+</p>
+
 # market-terminal
 
-[![CI](https://github.com/stanisic-dev/market-terminal/actions/workflows/ci.yml/badge.svg)](https://github.com/stanisic-dev/market-terminal/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/stanisic-dev/market-terminal)](https://github.com/stanisic-dev/market-terminal/releases)
-![TypeScript](https://img.shields.io/badge/TypeScript-5-3178c6)
-![License: MIT](https://img.shields.io/badge/license-MIT-green)
+**Live market microstructure terminal**
 
 A live market-microstructure terminal that runs entirely in your browser. It connects to the public WebSocket streams of
 **Binance USD-M**, **Bybit** and **Hyperliquid**, keeps a full order book for each, and draws a Bookmap-style
@@ -11,7 +27,11 @@ liquidity heatmap with trade bubbles, a footprint chart with CVD and a volume pr
 tape and a side-by-side venue comparison. No account, no API key, no backend: open the page and the market starts
 moving within a couple of seconds.
 
-**Live demo:** https://stanisic-dev.github.io/market-terminal/ — if your network blocks the exchanges' sockets, the
+<p align="center">
+  <a href="https://stanisic-dev.github.io/market-terminal/"><img alt="Open the live demo" src="https://img.shields.io/badge/%E2%96%B6%20%20Live%20demo-stanisic--dev.github.io%2Fmarket--terminal-ff5a1f?style=for-the-badge"></a>
+</p>
+
+If your network blocks the exchanges' sockets, the
 page switches to a recorded five-minute session by itself.
 
 ![market-terminal — live heatmap, pause and scrub, all venues](docs/media/hero.gif)
@@ -109,6 +129,13 @@ Coverage of the tested packages is about 98 % of lines; CI enforces 85 %.
 | --- | --- | --- |
 | ![hud](docs/media/terminal-hud-1440.png) | ![768](docs/media/terminal-768.png) | ![390](docs/media/terminal-390.png) |
 
+## Tech stack
+
+- TypeScript (strict), Vite, Web Workers with transferable buffers
+- Canvas 2D views (ADR explains canvas vs WebGL)
+- Public WebSockets + REST of Binance USD-M, Bybit and Hyperliquid
+- Vitest with property tests, Playwright e2e, Docker + nginx, GitHub Actions releases
+
 ## Limits
 
 - Read-only. There is no order entry and nothing that needs a key.
@@ -121,6 +148,21 @@ Coverage of the tested packages is about 98 % of lines; CI enforces 85 %.
 - Exchange availability depends on your network and region. When sockets fail, auto mode falls back to the recording
   and tells you so.
 
+## Roadmap
+
+What is planned next is in [ROADMAP.md](ROADMAP.md).
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). Issues and pull requests are welcome. Please keep changes small and run the tests before opening a PR; a bug report with a failing input is the most useful thing you can send me.
+
 ## License
 
 MIT © Stanišić ([stanisic-dev](https://github.com/stanisic-dev)) · stanisic.dev@gmail.com
+
+---
+
+<p align="center">
+  <a href="https://github.com/stanisic-dev"><img alt="stanisic-dev" src="docs/media/banner-mark.svg" width="28" height="28"></a><br>
+  <sub>Part of the <a href="https://github.com/stanisic-dev"><b>stanisic-dev</b></a> portfolio · built by Stanišić in Belgrade · <a href="mailto:stanisic.dev@gmail.com">stanisic.dev@gmail.com</a></sub>
+</p>
